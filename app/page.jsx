@@ -5,6 +5,8 @@ const DashboardPage = () => {
   return (
     <div>
       <TicketCard />
+      <TicketCard />
+      <TicketCard />
     </div>
   );
 };
