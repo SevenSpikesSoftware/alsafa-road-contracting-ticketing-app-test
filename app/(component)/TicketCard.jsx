@@ -18,8 +18,16 @@ const TicketCard = () => {
       <p className="whitespace-pre-wrap">
         Ticket description. Do this right now.
       </p>
-      <ProgressDisplayPage />
-      <StatusDisplayPage />
+      <div className="flex-grow"></div>
+      <div className="flex mt-2">
+        <div className="flex flex-col">
+          <p className="text-xs my-1">05/14/01 12:14AM</p>
+          <ProgressDisplayPage />
+        </div>
+        <div className="ml-auto flex items-end">
+          <StatusDisplayPage />
+        </div>
+      </div>
     </div>
   );
 };
