@@ -1,8 +1,5 @@
 import mongoose, { Schema } from "mongoose";
 
-mongoose.connect(process.env.MONGODB_URI);
-mongoose.Promise = global.Promise;
-
 const TicketSchema = new Schema(
   {
     title: String,
@@ -15,6 +12,7 @@ const TicketSchema = new Schema(
   },
   {
     timestamps: true,
+    collection: "Tickets", // Explicitly specify the collection name
   }
 );
 

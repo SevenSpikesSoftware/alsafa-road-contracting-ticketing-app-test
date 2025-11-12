@@ -9,6 +9,8 @@ const DashboardPage = () => {
         <TicketCard />
         <TicketCard />
         <TicketCard />
+        <TicketCard />
+        <TicketCard />
       </div>
     </div>
   );

@@ -1,9 +1,10 @@
+import TicketForm from "@/app/(component)/TicketForm";
 import React from "react";
 
 const TicketPage = async ({ params }) => {
   const { id } = await params;
 
-  return <div>TicketPage {id}</div>;
+  return <TicketForm />;
 };
 
 export default TicketPage;
