@@ -50,16 +50,16 @@ export async function GET(req, { params }) {
       );
     }
 
-    const ticket = await Ticket.findById(id);
+    const foundTicket = await Ticket.findOne({ _id: id });
 
-    if (!ticket) {
+    if (!foundTicket) {
       return NextResponse.json(
         { message: "Ticket not found" },
         { status: 404 }
       );
     }
 
-    return NextResponse.json({ ticket }, { status: 200 });
+    return NextResponse.json({ foundTicket }, { status: 200 });
   } catch (error) {
     console.error("Error fetching ticket:", error);
     return NextResponse.json(
