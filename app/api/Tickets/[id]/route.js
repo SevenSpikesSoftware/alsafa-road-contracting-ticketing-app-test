@@ -1,13 +1,112 @@
 import Ticket from "@/app/(models)/Ticket";
 import { NextResponse } from "next/server";
+import connectMongoDB from "../../../libs/mongodb";
 
 export async function DELETE(req, { params }) {
   try {
-    const { id } = params;
-    await Ticket.findByIdAndDelete(id);
+    await connectMongoDB();
+
+    const { id } = await params;
+
+    // Check if id is provided and valid
+    if (!id) {
+      return NextResponse.json(
+        { message: "Ticket ID is required" },
+        { status: 400 }
+      );
+    }
+
+    console.log("Attempting to delete ticket with ID:", id);
+
+    const deletedTicket = await Ticket.findByIdAndDelete(id);
+
+    if (!deletedTicket) {
+      return NextResponse.json(
+        { message: "Ticket not found" },
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json({ message: "Ticket Deleted" }, { status: 200 });
   } catch (error) {
-    return NextResponse.json({ message: "Error", error }, { status: 500 });
+    console.error("Error deleting ticket:", error);
+    return NextResponse.json(
+      { message: "Error", error: error.message },
+      { status: 500 }
+    );
+  }
+}
+
+export async function GET(req, { params }) {
+  try {
+    await connectMongoDB();
+
+    const { id } = await params;
+
+    if (!id) {
+      return NextResponse.json(
+        { message: "Ticket ID is required" },
+        { status: 400 }
+      );
+    }
+
+    const ticket = await Ticket.findById(id);
+
+    if (!ticket) {
+      return NextResponse.json(
+        { message: "Ticket not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ ticket }, { status: 200 });
+  } catch (error) {
+    console.error("Error fetching ticket:", error);
+    return NextResponse.json(
+      { message: "Error", error: error.message },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PUT(req, { params }) {
+  try {
+    await connectMongoDB();
+
+    const { id } = await params;
+    const body = await req.json();
+
+    if (!id) {
+      return NextResponse.json(
+        { message: "Ticket ID is required" },
+        { status: 400 }
+      );
+    }
+
+    const updatedTicket = await Ticket.findByIdAndUpdate(id, body, {
+      new: true,
+      runValidators: true,
+    });
+
+    if (!updatedTicket) {
+      return NextResponse.json(
+        { message: "Ticket not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json(
+      {
+        message: "Ticket Updated",
+        ticket: updatedTicket,
+      },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Error updating ticket:", error);
+    return NextResponse.json(
+      { message: "Error", error: error.message },
+      { status: 500 }
+    );
   }
 }

@@ -8,6 +8,15 @@ import React from "react";
 const DeleteBlock = ({ id }) => {
   const router = useRouter();
   const deleteTicket = async () => {
+    if (!id) {
+      console.error("No ticket ID provided for deletion");
+      return;
+    }
+
+    if (!confirm("Are you sure you want to delete this ticket?")) {
+      return;
+    }
+
     try {
       const baseUrl =
         process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
@@ -17,8 +26,15 @@ const DeleteBlock = ({ id }) => {
 
       if (res.ok) {
         router.refresh();
+      } else {
+        const errorData = await res.json();
+        console.error("Failed to delete ticket:", errorData.message);
+        alert("Failed to delete ticket: " + errorData.message);
       }
-    } catch (error) {}
+    } catch (error) {
+      console.error("Error deleting ticket:", error);
+      alert("An error occurred while deleting the ticket");
+    }
   };
   return (
     <FontAwesomeIcon
