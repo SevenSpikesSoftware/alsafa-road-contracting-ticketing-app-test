@@ -24,7 +24,8 @@ const TicketForm = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const res = await fetch("/api/Tickets", {
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
+    const res = await fetch(`${baseUrl}/api/Tickets`, {
       method: "POST",
       body: JSON.stringify({ formData }),
       "content-type": "application/json",
