@@ -19,7 +19,6 @@ const getTickets = async () => {
 
 const DashboardPage = async () => {
   const { tickets } = await getTickets();
-  console.log(tickets);
 
   // Handle case where tickets might be undefined or empty
   if (!tickets || tickets.length === 0) {
