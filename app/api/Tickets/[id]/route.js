@@ -1,4 +1,4 @@
-import Ticket from "@/app/(models)/Ticket";
+import Ticket from "../../../(models)/Ticket";
 import { NextResponse } from "next/server";
 import connectMongoDB from "../../../libs/mongodb";
 
@@ -50,15 +50,19 @@ export async function GET(req, { params }) {
       );
     }
 
-    const foundTicket = await Ticket.findOne({ _id: id });
+    console.log("Searching for ticket with ID:", id);
+
+    const foundTicket = await Ticket.findById(id);
 
     if (!foundTicket) {
+      console.log("Ticket not found with ID:", id);
       return NextResponse.json(
         { message: "Ticket not found" },
         { status: 404 }
       );
     }
 
+    console.log("Found ticket:", foundTicket);
     return NextResponse.json({ foundTicket }, { status: 200 });
   } catch (error) {
     console.error("Error fetching ticket:", error);

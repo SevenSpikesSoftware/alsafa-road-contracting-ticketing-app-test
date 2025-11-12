@@ -2,8 +2,10 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import Ticket from "../(models)/Ticket";
 
-const TicketForm = () => {
+const TicketForm = ({ ticket }) => {
+  const EDITMODE = ticket._id === "new" ? false : true;
   const router = useRouter();
   const handleChange = (e) => {
     const name = e.target.name;
@@ -47,6 +49,15 @@ const TicketForm = () => {
     status: "Not Started",
     category: "Hardware Problem",
   };
+
+  if (EDITMODE) {
+    startingTicketData.title = ticket.title || "";
+    startingTicketData.description = ticket.description || "";
+    startingTicketData.priority = ticket.priority || 1;
+    startingTicketData.progress = ticket.progress || 0;
+    startingTicketData.status = ticket.status || "Not Started";
+    startingTicketData.category = ticket.category || "Hardware Problem";
+  }
 
   const [formData, setFormData] = useState(startingTicketData);
   return (

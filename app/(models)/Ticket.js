@@ -8,13 +8,23 @@ const TicketSchema = new Schema(
     priority: String,
     progress: String,
     status: String,
-    active: Boolean,
+    active: {
+      type: Boolean,
+      default: true,
+    },
   },
   {
     timestamps: true,
-    collection: "Tickets", // Explicitly specify the collection name
+    collection: "tickets", // Use lowercase for consistency
   }
 );
 
-const Ticket = mongoose.models.Ticket || mongoose.model("Ticket", TicketSchema);
+// Check if the model already exists to avoid re-compilation errors
+let Ticket;
+try {
+  Ticket = mongoose.model("Ticket");
+} catch (error) {
+  Ticket = mongoose.model("Ticket", TicketSchema);
+}
+
 export default Ticket;

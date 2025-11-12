@@ -19,16 +19,25 @@ const getTicketbyId = async (id) => {
 };
 
 const TicketPage = async ({ params }) => {
-  const EDITMODE = params.id === "new" ? false : true;
+  const { id } = await params;
+  const EDITMODE = id === "new" ? false : true;
   let updateTicketData = {};
 
-  const { id } = await params;
   if (EDITMODE) {
-    updateTicketData = await getTicketbyId(id);
-    console.log("Update Ticket Data:", updateTicketData);
+    try {
+      const response = await getTicketbyId(id);
+      updateTicketData = response?.foundTicket || {};
+    } catch (error) {
+      console.error("Error fetching ticket:", error);
+      updateTicketData = {};
+    }
+  } else {
+    updateTicketData = {
+      _id: "new",
+    };
   }
 
-  return <TicketForm />;
+  return <TicketForm ticket={updateTicketData} />;
 };
 
 export default TicketPage;
