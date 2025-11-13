@@ -1,8 +1,47 @@
-This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Al-Safa Road Contracting Ticketing System
+
+This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app) for managing support tickets with role-based authentication.
+
+## Features
+
+- **Role-Based Authentication**: Admin, Engineer, and User roles with different permissions
+- **Ticket Management**: Create, view, edit, and delete tickets based on user roles
+- **Secure Authentication**: JWT tokens with HTTP-only cookies
+- **MongoDB Integration**: Persistent data storage with Mongoose
+- **Responsive Design**: Tailwind CSS for modern UI
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+1. Node.js 18+ installed
+2. MongoDB Atlas account or local MongoDB instance
+3. Environment variables configured
+
+### Installation
+
+1. Clone the repository
+2. Install dependencies:
+
+```bash
+npm install
+```
+
+3. Set up environment variables in `.env.local`:
+
+```env
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret_key
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
+```
+
+4. Create an admin user:
+
+```bash
+node create-admin.js
+```
+
+5. Run the development server:
 
 ```bash
 npm run dev
@@ -14,9 +53,44 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Authentication
 
-This project uses [`next/font`](https://nextjs.org/docs/basic-features/font-optimization) to automatically optimize and load Inter, a custom Google Font.
+### Default Admin Account
+
+- **Email**: admin@alsafa.com
+- **Password**: password123
+- **Role**: Admin (full access)
+
+### User Roles
+
+- **Admin**: Can view and manage all tickets, delete any ticket, manage users
+- **Engineer**: Can view all tickets and update ticket status
+- **User**: Can only view and manage their own tickets
+
+### Registration
+
+Visit `/register` to create new user accounts with the following roles:
+
+- User (default)
+- Engineer
+- Admin
+
+## API Endpoints
+
+### Authentication
+
+- `POST /api/auth/login` - User login
+- `POST /api/auth/register` - User registration
+- `POST /api/auth/logout` - User logout
+- `GET /api/auth/me` - Get current user info
+
+### Tickets
+
+- `GET /api/Tickets` - Get tickets (role-based filtering)
+- `POST /api/Tickets` - Create new ticket
+- `GET /api/Tickets/[id]` - Get specific ticket
+- `PUT /api/Tickets/[id]` - Update ticket
+- `DELETE /api/Tickets/[id]` - Delete ticket
 
 ## Learn More
 

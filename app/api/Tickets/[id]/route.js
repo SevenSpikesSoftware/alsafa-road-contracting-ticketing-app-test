@@ -1,14 +1,22 @@
 import Ticket from "../../../(models)/Ticket";
 import { NextResponse } from "next/server";
 import connectMongoDB from "../../../libs/mongodb";
+import { authMiddleware } from "../../../libs/authMiddleware";
 
 export async function DELETE(req, { params }) {
   try {
     await connectMongoDB();
+    const user = await authMiddleware(req);
+
+    if (!user) {
+      return NextResponse.json(
+        { message: "Authentication required" },
+        { status: 401 }
+      );
+    }
 
     const { id } = await params;
 
-    // Check if id is provided and valid
     if (!id) {
       return NextResponse.json(
         { message: "Ticket ID is required" },
@@ -16,16 +24,26 @@ export async function DELETE(req, { params }) {
       );
     }
 
-    console.log("Attempting to delete ticket with ID:", id);
+    const ticket = await Ticket.findById(id);
 
-    const deletedTicket = await Ticket.findByIdAndDelete(id);
-
-    if (!deletedTicket) {
+    if (!ticket) {
       return NextResponse.json(
         { message: "Ticket not found" },
         { status: 404 }
       );
     }
+
+    if (
+      user.role !== "admin" &&
+      ticket.createdBy.toString() !== user._id.toString()
+    ) {
+      return NextResponse.json(
+        { message: "You can only delete your own tickets" },
+        { status: 403 }
+      );
+    }
+
+    await Ticket.findByIdAndDelete(id);
 
     return NextResponse.json({ message: "Ticket Deleted" }, { status: 200 });
   } catch (error) {
@@ -40,6 +58,14 @@ export async function DELETE(req, { params }) {
 export async function GET(req, { params }) {
   try {
     await connectMongoDB();
+    const user = await authMiddleware(req);
+
+    if (!user) {
+      return NextResponse.json(
+        { message: "Authentication required" },
+        { status: 401 }
+      );
+    }
 
     const { id } = await params;
 
@@ -50,19 +76,32 @@ export async function GET(req, { params }) {
       );
     }
 
-    console.log("Searching for ticket with ID:", id);
+    let foundTicket;
 
-    const foundTicket = await Ticket.findById(id);
+    if (user.role === "admin") {
+      foundTicket = await Ticket.findById(id).populate(
+        "createdBy assignedTo",
+        "name email"
+      );
+    } else if (user.role === "engineer") {
+      foundTicket = await Ticket.findById(id).populate(
+        "createdBy assignedTo",
+        "name"
+      );
+    } else {
+      foundTicket = await Ticket.findOne({
+        _id: id,
+        createdBy: user._id,
+      }).populate("createdBy assignedTo", "name email");
+    }
 
     if (!foundTicket) {
-      console.log("Ticket not found with ID:", id);
       return NextResponse.json(
-        { message: "Ticket not found" },
+        { message: "Ticket not found or access denied" },
         { status: 404 }
       );
     }
 
-    console.log("Found ticket:", foundTicket);
     return NextResponse.json({ foundTicket }, { status: 200 });
   } catch (error) {
     console.error("Error fetching ticket:", error);
@@ -76,6 +115,14 @@ export async function GET(req, { params }) {
 export async function PUT(req, { params }) {
   try {
     await connectMongoDB();
+    const user = await authMiddleware(req);
+
+    if (!user) {
+      return NextResponse.json(
+        { message: "Authentication required" },
+        { status: 401 }
+      );
+    }
 
     const { id } = await params;
     const body = await req.json();
@@ -88,21 +135,63 @@ export async function PUT(req, { params }) {
       );
     }
 
-    const updateTicket = await Ticket.findByIdAndUpdate(id, {
-      ...ticketData,
-    });
+    const existingTicket = await Ticket.findById(id);
 
-    if (!updateTicket) {
+    if (!existingTicket) {
       return NextResponse.json(
         { message: "Ticket not found" },
         { status: 404 }
       );
     }
 
+    if (user.role === "admin") {
+    } else if (user.role === "engineer") {
+      const allowedFields = ["status", "progress", "assignedTo"];
+      const updateFields = Object.keys(ticketData);
+      const hasUnauthorizedFields = updateFields.some(
+        (field) => !allowedFields.includes(field)
+      );
+
+      if (hasUnauthorizedFields) {
+        return NextResponse.json(
+          {
+            message:
+              "Engineers can only update status, progress, and assignment",
+          },
+          { status: 403 }
+        );
+      }
+    } else {
+      if (existingTicket.createdBy.toString() !== user._id.toString()) {
+        return NextResponse.json(
+          { message: "You can only update your own tickets" },
+          { status: 403 }
+        );
+      }
+
+      const allowedFields = ["title", "description", "category"];
+      const updateFields = Object.keys(ticketData);
+      const hasUnauthorizedFields = updateFields.some(
+        (field) => !allowedFields.includes(field)
+      );
+
+      if (hasUnauthorizedFields) {
+        return NextResponse.json(
+          { message: "You can only update title, description, and category" },
+          { status: 403 }
+        );
+      }
+    }
+
+    const updatedTicket = await Ticket.findByIdAndUpdate(id, ticketData, {
+      new: true,
+      runValidators: true,
+    }).populate("createdBy assignedTo", "name email");
+
     return NextResponse.json(
       {
         message: "Ticket Updated",
-        ticket: updateTicket,
+        ticket: updatedTicket,
       },
       { status: 200 }
     );

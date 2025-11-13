@@ -3,10 +3,12 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import Ticket from "../(models)/Ticket";
+import { useAuth } from "../contexts/AuthContext";
 
 const TicketForm = ({ ticket }) => {
   const EDITMODE = ticket._id === "new" ? false : true;
   const router = useRouter();
+  const { user, canManageTicket } = useAuth();
   const handleChange = (e) => {
     const name = e.target.name;
     let value = e.target.value;
@@ -32,7 +34,10 @@ const TicketForm = ({ ticket }) => {
       const res = await fetch(`${baseUrl}/api/Tickets/${ticket._id}`, {
         method: "PUT",
         body: JSON.stringify({ formData }),
-        "content-type": "application/json",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
       });
 
       if (!res.ok) {
@@ -42,7 +47,10 @@ const TicketForm = ({ ticket }) => {
       const res = await fetch(`${baseUrl}/api/Tickets`, {
         method: "POST",
         body: JSON.stringify({ formData }),
-        "content-type": "application/json",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
       });
 
       if (!res.ok) {

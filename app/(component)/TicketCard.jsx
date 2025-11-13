@@ -1,11 +1,16 @@
+"use client";
+
 import React from "react";
 import DeleteBlock from "./DeleteBlock";
 import PriorityDisplayPage from "./PriorityDisplay";
 import ProgressDisplayPage from "./ProgressDisplay";
 import StatusDisplayPage from "./StatusDisplay";
 import Link from "next/link";
+import { useAuth } from "../contexts/AuthContext";
 
 const TicketCard = ({ ticket }) => {
+  const { user, canManageTicket } = useAuth();
+
   const formatTimestamp = (timestamp) => {
     const options = {
       year: "numeric",
@@ -20,12 +25,17 @@ const TicketCard = ({ ticket }) => {
     return formattedDate;
   };
 
+  const canDeleteTicket = () => {
+    if (!user) return false;
+    return ticket.createdBy && ticket.createdBy._id === user._id;
+  };
+
   return (
     <div className="flex flex-col bg-card hover:bg-card-hover rounded-md shadow-lg p-3 m-2">
       <div className="flex mb-3">
         <PriorityDisplayPage priority={ticket.priority} />
         <div className="ml-auto">
-          <DeleteBlock id={ticket._id} />
+          {canDeleteTicket() && <DeleteBlock id={ticket._id} />}
         </div>
       </div>
       <Link
@@ -40,6 +50,11 @@ const TicketCard = ({ ticket }) => {
         <div className="flex mt-2">
           <div className="flex flex-col">
             <p className="text-xs my-1">{formatTimestamp(ticket.createdAt)}</p>
+            {ticket.createdBy && (
+              <p className="text-xs text-gray-400">
+                Created by: {ticket.createdBy.name}
+              </p>
+            )}
             <ProgressDisplayPage progress={ticket.progress} />
           </div>
           <div className="ml-auto flex items-end">

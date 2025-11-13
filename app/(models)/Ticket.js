@@ -8,6 +8,15 @@ const TicketSchema = new Schema(
     priority: String,
     progress: String,
     status: String,
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    assignedTo: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
     active: {
       type: Boolean,
       default: true,
@@ -15,11 +24,10 @@ const TicketSchema = new Schema(
   },
   {
     timestamps: true,
-    collection: "tickets", // Use lowercase for consistency
+    collection: "tickets",
   }
 );
 
-// Check if the model already exists to avoid re-compilation errors
 let Ticket;
 try {
   Ticket = mongoose.model("Ticket");
