@@ -79,6 +79,7 @@ export async function PUT(req, { params }) {
 
     const { id } = await params;
     const body = await req.json();
+    const ticketData = body.formData;
 
     if (!id) {
       return NextResponse.json(
@@ -87,12 +88,11 @@ export async function PUT(req, { params }) {
       );
     }
 
-    const updatedTicket = await Ticket.findByIdAndUpdate(id, body, {
-      new: true,
-      runValidators: true,
+    const updateTicket = await Ticket.findByIdAndUpdate(id, {
+      ...ticketData,
     });
 
-    if (!updatedTicket) {
+    if (!updateTicket) {
       return NextResponse.json(
         { message: "Ticket not found" },
         { status: 404 }
@@ -102,7 +102,7 @@ export async function PUT(req, { params }) {
     return NextResponse.json(
       {
         message: "Ticket Updated",
-        ticket: updatedTicket,
+        ticket: updateTicket,
       },
       { status: 200 }
     );

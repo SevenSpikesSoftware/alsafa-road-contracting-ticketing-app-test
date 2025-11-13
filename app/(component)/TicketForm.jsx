@@ -27,14 +27,27 @@ const TicketForm = ({ ticket }) => {
     e.preventDefault();
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-    const res = await fetch(`${baseUrl}/api/Tickets`, {
-      method: "POST",
-      body: JSON.stringify({ formData }),
-      "content-type": "application/json",
-    });
 
-    if (!res.ok) {
-      throw new Error("Failed to create ticket.");
+    if (EDITMODE) {
+      const res = await fetch(`${baseUrl}/api/Tickets/${ticket._id}`, {
+        method: "PUT",
+        body: JSON.stringify({ formData }),
+        "content-type": "application/json",
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to update ticket.");
+      }
+    } else {
+      const res = await fetch(`${baseUrl}/api/Tickets`, {
+        method: "POST",
+        body: JSON.stringify({ formData }),
+        "content-type": "application/json",
+      });
+
+      if (!res.ok) {
+        throw new Error("Failed to create ticket.");
+      }
     }
 
     router.refresh();
@@ -67,7 +80,7 @@ const TicketForm = ({ ticket }) => {
         method="POST"
         onSubmit={handleSubmit}
       >
-        <h3>Create Ticket</h3>
+        <h3>{EDITMODE ? "Edit Ticket" : "Create Ticket"}</h3>
         <label>Title</label>
         <input
           id="title"
@@ -171,7 +184,11 @@ const TicketForm = ({ ticket }) => {
           <option value="In Progress">In Progress</option>
           <option value="Completed">Completed</option>
         </select>
-        <input type="submit" className="btn" value="Create Ticket" />
+        <input
+          type="submit"
+          className="btn"
+          value={EDITMODE ? "Edit Ticket" : "Create Ticket"}
+        />
       </form>
     </div>
   );
