@@ -4,20 +4,24 @@ import {
   faHome,
   faTicket,
   faSignOutAlt,
-  faSignInAlt,
   faUserShield,
   faTools,
+  faUser,
+  faBell,
+  faSearch,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
-import React from "react";
+import React, { useState } from "react";
 import { useAuth } from "../contexts/AuthContext";
 
 const Nav = () => {
   const { user, logout, isAuthenticated, loading } = useAuth();
+  const [showUserMenu, setShowUserMenu] = useState(false);
 
   const handleLogout = () => {
     logout();
+    setShowUserMenu(false);
   };
 
   const getRoleIcon = (role) => {
@@ -27,99 +31,155 @@ const Nav = () => {
       case "engineer":
         return faTools;
       default:
-        return faHome;
+        return faUser;
     }
   };
 
-  const getRoleColor = (role) => {
+  const getRoleBadgeColor = (role) => {
     switch (role) {
       case "admin":
-        return "text-red-400";
+        return "bg-red-100 text-red-800";
       case "engineer":
-        return "text-blue-400";
+        return "bg-blue-100 text-blue-800";
       default:
-        return "text-green-400";
+        return "bg-green-100 text-green-800";
     }
   };
 
   if (loading) {
     return (
-      <nav className="flex justify-between items-center bg-nav p-4">
-        <div className="flex-1 flex justify-center">
-          <h1 className="text-default-text text-xl font-bold text-center">
-            AlSafa Road Contracting Ticketing
-          </h1>
+      <nav className="bg-white border-b border-gray-200 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between h-16">
+            <div className="flex items-center">
+              <div className="animate-pulse bg-gray-300 h-8 w-48 rounded"></div>
+            </div>
+          </div>
         </div>
       </nav>
     );
   }
 
   return (
-    <nav className="flex justify-between items-center bg-nav p-4">
-      <div className="flex items-center space-x-4">
-        {isAuthenticated ? (
-          <>
-            <Link
-              href="/"
-              className="text-default-text hover:text-blue-accent transition-colors"
-            >
-              <FontAwesomeIcon icon={faHome} className="text-xl" />
-            </Link>
-            <Link
-              href="/TicketPage/new"
-              className="text-default-text hover:text-blue-accent transition-colors"
-            >
-              <FontAwesomeIcon icon={faTicket} className="text-xl" />
-            </Link>
-          </>
-        ) : (
-          <Link
-            href="/login"
-            className="text-default-text hover:text-blue-accent transition-colors"
-          >
-            <FontAwesomeIcon icon={faSignInAlt} className="text-xl" />
-          </Link>
-        )}
-      </div>
-
-      {/* Center Title */}
-      <div className="flex-1 flex justify-center">
-        <h1 className="text-default-text text-xl font-bold text-center">
-          AlSafa Road Contracting Ticketing
-        </h1>
-      </div>
-
-      <div className="flex items-center space-x-4">
-        {isAuthenticated ? (
-          <>
-            <div className="flex items-center space-x-2">
-              <FontAwesomeIcon
-                icon={getRoleIcon(user?.role)}
-                className={`${getRoleColor(user?.role)} text-sm`}
-              />
-              <div className="text-right">
-                <p className="text-default-text text-sm font-medium">
-                  {user?.name}
-                </p>
-                <p className="text-gray-400 text-xs capitalize">{user?.role}</p>
+    <nav className="bg-white border-b border-gray-200 shadow-sm">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex justify-between h-16">
+          {/* Logo and Main Navigation */}
+          <div className="flex items-center">
+            <div className="flex-shrink-0 flex items-center">
+              <div className="bg-blue-600 text-white p-2 rounded-lg mr-3">
+                <FontAwesomeIcon icon={faTicket} className="text-lg" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-gray-900">
+                  AlSafa Road Contracting
+                </h1>
+                <p className="text-xs text-gray-500">Ticketing System</p>
               </div>
             </div>
-            <button
-              onClick={handleLogout}
-              className="text-default-text hover:text-red-400 transition-colors ml-4"
-              title="Logout"
-            >
-              <FontAwesomeIcon icon={faSignOutAlt} className="text-lg" />
-            </button>
-          </>
-        ) : (
-          <Link
-            href="/login"
-            className="text-default-text hover:text-blue-accent transition-colors text-sm"
-          >
-            Login
-          </Link>
-        )}
+
+            {/* Main Navigation */}
+            {isAuthenticated && (
+              <div className="hidden md:ml-10 md:flex md:space-x-8">
+                <Link
+                  href="/"
+                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+                >
+                  <FontAwesomeIcon icon={faHome} className="mr-2" />
+                  Dashboard
+                </Link>
+                <Link
+                  href="/TicketPage/new"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+                >
+                  <FontAwesomeIcon icon={faTicket} className="mr-2" />
+                  New Ticket
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Right side - User menu */}
+          <div className="flex items-center space-x-4">
+            {isAuthenticated ? (
+              <>
+                {/* Notifications */}
+                <button className="text-gray-400 hover:text-gray-600 p-2 rounded-full hover:bg-gray-100 transition-colors">
+                  <FontAwesomeIcon icon={faBell} />
+                  <span className="sr-only">Notifications</span>
+                </button>
+
+                {/* User Menu */}
+                <div className="relative">
+                  <button
+                    onClick={() => setShowUserMenu(!showUserMenu)}
+                    className="flex items-center space-x-3 text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-blue-500 p-2 hover:bg-gray-50 transition-colors"
+                  >
+                    <div className="flex items-center space-x-3">
+                      <div className="flex-shrink-0">
+                        <div className="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center">
+                          <FontAwesomeIcon
+                            icon={getRoleIcon(user?.role)}
+                            className="text-white text-sm"
+                          />
+                        </div>
+                      </div>
+                      <div className="hidden md:block text-left">
+                        <p className="text-sm font-medium text-gray-900">
+                          {user?.name}
+                        </p>
+                        <p className="text-xs text-gray-500">{user?.email}</p>
+                      </div>
+                    </div>
+                  </button>
+
+                  {/* Dropdown Menu */}
+                  {showUserMenu && (
+                    <div className="origin-top-right absolute right-0 mt-2 w-64 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50">
+                      <div className="py-1">
+                        <div className="px-4 py-3 border-b border-gray-200">
+                          <p className="text-sm font-medium text-gray-900">
+                            {user?.name}
+                          </p>
+                          <p className="text-sm text-gray-500">{user?.email}</p>
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium mt-2 ${getRoleBadgeColor(
+                              user?.role
+                            )}`}
+                          >
+                            <FontAwesomeIcon
+                              icon={getRoleIcon(user?.role)}
+                              className="mr-1"
+                            />
+                            {user?.role?.charAt(0).toUpperCase() +
+                              user?.role?.slice(1)}
+                          </span>
+                        </div>
+                        <button
+                          onClick={handleLogout}
+                          className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 transition-colors"
+                        >
+                          <FontAwesomeIcon
+                            icon={faSignOutAlt}
+                            className="mr-2"
+                          />
+                          Sign out
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </>
+            ) : (
+              <Link
+                href="/login"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors"
+              >
+                Sign In
+              </Link>
+            )}
+          </div>
+        </div>
       </div>
     </nav>
   );

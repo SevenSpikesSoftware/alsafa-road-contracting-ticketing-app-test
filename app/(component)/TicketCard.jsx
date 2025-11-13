@@ -7,61 +7,111 @@ import ProgressDisplayPage from "./ProgressDisplay";
 import StatusDisplayPage from "./StatusDisplay";
 import Link from "next/link";
 import { useAuth } from "../contexts/AuthContext";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faUser, faCalendar, faEdit } from "@fortawesome/free-solid-svg-icons";
 
 const TicketCard = ({ ticket }) => {
-  const { user, canManageTicket } = useAuth();
+  const { user } = useAuth();
 
   const formatTimestamp = (timestamp) => {
-    const options = {
+    const date = new Date(timestamp);
+    return date.toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
       year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
       hour: "2-digit",
       minute: "2-digit",
-      hour12: true,
-    };
-    const date = new Date(timestamp);
-    const formattedDate = date.toLocaleString("en-US", options);
-    return formattedDate;
+    });
   };
 
   const canDeleteTicket = () => {
     if (!user) return false;
-    return ticket.createdBy && ticket.createdBy._id === user._id;
+    if (user.role === "admin") return true;
+    return ticket.createdBy && ticket.createdBy._id === user.id;
+  };
+
+  const canEditTicket = () => {
+    if (!user) return false;
+    if (user.role === "admin" || user.role === "engineer") return true;
+    return ticket.createdBy && ticket.createdBy._id === user.id;
   };
 
   return (
-    <div className="flex flex-col bg-card hover:bg-card-hover rounded-md shadow-lg p-3 m-2">
-      <div className="flex mb-3">
-        <PriorityDisplayPage priority={ticket.priority} />
-        <div className="ml-auto">
-          {canDeleteTicket() && <DeleteBlock id={ticket._id} />}
+    <div className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-200 overflow-hidden">
+      {/* Header */}
+      <div className="p-4 border-b border-gray-100">
+        <div className="flex items-start justify-between">
+          <div className="flex-1 min-w-0">
+            <Link
+              href={`/TicketPage/${ticket._id}`}
+              className="block hover:text-blue-600 transition-colors"
+            >
+              <h3 className="text-lg font-semibold text-gray-900 truncate">
+                {ticket.title}
+              </h3>
+            </Link>
+            <div className="mt-1 flex items-center space-x-4 text-sm text-gray-500">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                {ticket.category}
+              </span>
+              <PriorityDisplayPage priority={ticket.priority} />
+            </div>
+          </div>
+          <div className="flex items-center space-x-2 ml-4">
+            {canEditTicket() && (
+              <Link
+                href={`/TicketPage/${ticket._id}`}
+                className="text-gray-400 hover:text-blue-600 transition-colors"
+                title="Edit ticket"
+              >
+                <FontAwesomeIcon icon={faEdit} className="text-sm" />
+              </Link>
+            )}
+            {canDeleteTicket() && <DeleteBlock id={ticket._id} />}
+          </div>
         </div>
       </div>
-      <Link
-        href={`/TicketPage/${ticket._id}`}
-        style={{ display: "contents" }}
-        className=""
-      >
-        <h4>{ticket.title}</h4>
-        <hr className="h-px border-0 bg-page mb-2" />
-        <p className="whitespace-pre-wrap">{ticket.description}</p>
-        <div className="flex-grow"></div>
-        <div className="flex mt-2">
-          <div className="flex flex-col">
-            <p className="text-xs my-1">{formatTimestamp(ticket.createdAt)}</p>
-            {ticket.createdBy && (
-              <p className="text-xs text-gray-400">
-                Created by: {ticket.createdBy.name}
-              </p>
-            )}
-            <ProgressDisplayPage progress={ticket.progress} />
+
+      {/* Content */}
+      <div className="p-4">
+        <Link href={`/TicketPage/${ticket._id}`} className="block">
+          <p className="text-gray-700 text-sm line-clamp-3 mb-4">
+            {ticket.description}
+          </p>
+        </Link>
+
+        {/* Progress */}
+        <div className="mb-4">
+          <div className="flex justify-between text-sm text-gray-600 mb-1">
+            <span>Progress</span>
+            <span>{ticket.progress}%</span>
           </div>
-          <div className="ml-auto flex items-end">
-            <StatusDisplayPage status={ticket.status} />
+          <ProgressDisplayPage progress={ticket.progress} />
+        </div>
+
+        {/* Status */}
+        <div className="flex justify-between items-center">
+          <StatusDisplayPage status={ticket.status} />
+        </div>
+      </div>
+
+      {/* Footer */}
+      <div className="px-4 py-3 bg-gray-50 border-t border-gray-100">
+        <div className="flex items-center justify-between text-xs text-gray-500">
+          <div className="flex items-center space-x-4">
+            {ticket.createdBy && (
+              <div className="flex items-center">
+                <FontAwesomeIcon icon={faUser} className="mr-1" />
+                <span>{ticket.createdBy.name}</span>
+              </div>
+            )}
+          </div>
+          <div className="flex items-center">
+            <FontAwesomeIcon icon={faCalendar} className="mr-1" />
+            <span>{formatTimestamp(ticket.createdAt)}</span>
           </div>
         </div>
-      </Link>
+      </div>
     </div>
   );
 };
