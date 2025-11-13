@@ -14,7 +14,6 @@ export async function POST(req) {
       );
     }
 
-    // Check if user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return NextResponse.json(
@@ -23,7 +22,6 @@ export async function POST(req) {
       );
     }
 
-    // Create new user
     const user = await User.create({
       name,
       email,

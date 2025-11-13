@@ -40,7 +40,7 @@ const LoginForm = () => {
             Welcome Back
           </h2>
           <p className="mt-2 text-sm text-gray-600">
-            AlSafa Road Contracting Ticketing System
+            Al Safa Road Contracting Ticketing System
           </p>
         </div>
 

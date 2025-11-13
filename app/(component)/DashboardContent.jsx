@@ -52,7 +52,6 @@ const DashboardContent = () => {
     }
   };
 
-  // Filter and search tickets
   const filteredTickets = tickets.filter((ticket) => {
     const matchesSearch =
       ticket.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -65,7 +64,6 @@ const DashboardContent = () => {
     return matchesSearch && matchesStatus && matchesCategory;
   });
 
-  // Get statistics
   const stats = {
     total: tickets.length,
     notStarted: tickets.filter((t) => t.status === "Not Started").length,

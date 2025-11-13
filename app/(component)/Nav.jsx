@@ -72,7 +72,7 @@ const Nav = () => {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-gray-900">
-                  AlSafa Road Contracting
+                  Al Safa Road Contracting
                 </h1>
                 <p className="text-xs text-gray-500">Ticketing System</p>
               </div>
