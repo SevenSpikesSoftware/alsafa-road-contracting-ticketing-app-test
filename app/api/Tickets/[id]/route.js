@@ -3,33 +3,50 @@ import { NextResponse } from "next/server";
 import connectMongoDB from "../../../libs/mongodb";
 import { authMiddleware } from "../../../libs/authMiddleware";
 
+function addCorsHeaders(response) {
+  response.headers.set("Access-Control-Allow-Origin", "*");
+  response.headers.set(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PUT, DELETE, OPTIONS"
+  );
+  response.headers.set(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Authorization"
+  );
+  return response;
+}
+
+export async function OPTIONS() {
+  return addCorsHeaders(new NextResponse(null, { status: 200 }));
+}
+
 export async function DELETE(req, { params }) {
   try {
     await connectMongoDB();
     const user = await authMiddleware(req);
 
     if (!user) {
-      return NextResponse.json(
-        { message: "Authentication required" },
-        { status: 401 }
+      return addCorsHeaders(
+        NextResponse.json(
+          { message: "Authentication required" },
+          { status: 401 }
+        )
       );
     }
 
     const { id } = await params;
 
     if (!id) {
-      return NextResponse.json(
-        { message: "Ticket ID is required" },
-        { status: 400 }
+      return addCorsHeaders(
+        NextResponse.json({ message: "Ticket ID is required" }, { status: 400 })
       );
     }
 
     const ticket = await Ticket.findById(id);
 
     if (!ticket) {
-      return NextResponse.json(
-        { message: "Ticket not found" },
-        { status: 404 }
+      return addCorsHeaders(
+        NextResponse.json({ message: "Ticket not found" }, { status: 404 })
       );
     }
 
@@ -37,20 +54,26 @@ export async function DELETE(req, { params }) {
       user.role !== "admin" &&
       ticket.createdBy.toString() !== user._id.toString()
     ) {
-      return NextResponse.json(
-        { message: "You can only delete your own tickets" },
-        { status: 403 }
+      return addCorsHeaders(
+        NextResponse.json(
+          { message: "You can only delete your own tickets" },
+          { status: 403 }
+        )
       );
     }
 
     await Ticket.findByIdAndDelete(id);
 
-    return NextResponse.json({ message: "Ticket Deleted" }, { status: 200 });
+    return addCorsHeaders(
+      NextResponse.json({ message: "Ticket Deleted" }, { status: 200 })
+    );
   } catch (error) {
     console.error("Error deleting ticket:", error);
-    return NextResponse.json(
-      { message: "Error", error: error.message },
-      { status: 500 }
+    return addCorsHeaders(
+      NextResponse.json(
+        { message: "Error", error: error.message },
+        { status: 500 }
+      )
     );
   }
 }
@@ -61,18 +84,19 @@ export async function GET(req, { params }) {
     const user = await authMiddleware(req);
 
     if (!user) {
-      return NextResponse.json(
-        { message: "Authentication required" },
-        { status: 401 }
+      return addCorsHeaders(
+        NextResponse.json(
+          { message: "Authentication required" },
+          { status: 401 }
+        )
       );
     }
 
     const { id } = await params;
 
     if (!id) {
-      return NextResponse.json(
-        { message: "Ticket ID is required" },
-        { status: 400 }
+      return addCorsHeaders(
+        NextResponse.json({ message: "Ticket ID is required" }, { status: 400 })
       );
     }
 
@@ -96,18 +120,22 @@ export async function GET(req, { params }) {
     }
 
     if (!foundTicket) {
-      return NextResponse.json(
-        { message: "Ticket not found or access denied" },
-        { status: 404 }
+      return addCorsHeaders(
+        NextResponse.json(
+          { message: "Ticket not found or access denied" },
+          { status: 404 }
+        )
       );
     }
 
-    return NextResponse.json({ foundTicket }, { status: 200 });
+    return addCorsHeaders(NextResponse.json({ foundTicket }, { status: 200 }));
   } catch (error) {
     console.error("Error fetching ticket:", error);
-    return NextResponse.json(
-      { message: "Error", error: error.message },
-      { status: 500 }
+    return addCorsHeaders(
+      NextResponse.json(
+        { message: "Error", error: error.message },
+        { status: 500 }
+      )
     );
   }
 }
@@ -118,9 +146,11 @@ export async function PUT(req, { params }) {
     const user = await authMiddleware(req);
 
     if (!user) {
-      return NextResponse.json(
-        { message: "Authentication required" },
-        { status: 401 }
+      return addCorsHeaders(
+        NextResponse.json(
+          { message: "Authentication required" },
+          { status: 401 }
+        )
       );
     }
 
@@ -129,22 +159,21 @@ export async function PUT(req, { params }) {
     const ticketData = body.formData;
 
     if (!id) {
-      return NextResponse.json(
-        { message: "Ticket ID is required" },
-        { status: 400 }
+      return addCorsHeaders(
+        NextResponse.json({ message: "Ticket ID is required" }, { status: 400 })
       );
     }
 
     const existingTicket = await Ticket.findById(id);
 
     if (!existingTicket) {
-      return NextResponse.json(
-        { message: "Ticket not found" },
-        { status: 404 }
+      return addCorsHeaders(
+        NextResponse.json({ message: "Ticket not found" }, { status: 404 })
       );
     }
 
     if (user.role === "admin") {
+      // Admins can update all fields
     } else if (user.role === "engineer") {
       const allowedFields = ["status", "progress", "assignedTo"];
       const updateFields = Object.keys(ticketData);
@@ -153,32 +182,47 @@ export async function PUT(req, { params }) {
       );
 
       if (hasUnauthorizedFields) {
-        return NextResponse.json(
-          {
-            message:
-              "Engineers can only update status, progress, and assignment",
-          },
-          { status: 403 }
+        return addCorsHeaders(
+          NextResponse.json(
+            {
+              message:
+                "Engineers can only update status, progress, and assignment",
+            },
+            { status: 403 }
+          )
         );
       }
     } else {
       if (existingTicket.createdBy.toString() !== user._id.toString()) {
-        return NextResponse.json(
-          { message: "You can only update your own tickets" },
-          { status: 403 }
+        return addCorsHeaders(
+          NextResponse.json(
+            { message: "You can only update your own tickets" },
+            { status: 403 }
+          )
         );
       }
 
-      const allowedFields = ["title", "description", "category"];
+      const allowedFields = [
+        "title",
+        "description",
+        "category",
+        "country",
+        "location",
+      ];
       const updateFields = Object.keys(ticketData);
       const hasUnauthorizedFields = updateFields.some(
         (field) => !allowedFields.includes(field)
       );
 
       if (hasUnauthorizedFields) {
-        return NextResponse.json(
-          { message: "You can only update title, description, and category" },
-          { status: 403 }
+        return addCorsHeaders(
+          NextResponse.json(
+            {
+              message:
+                "You can only update title, description, category, country, and location",
+            },
+            { status: 403 }
+          )
         );
       }
     }
@@ -188,18 +232,22 @@ export async function PUT(req, { params }) {
       runValidators: true,
     }).populate("createdBy assignedTo", "name email");
 
-    return NextResponse.json(
-      {
-        message: "Ticket Updated",
-        ticket: updatedTicket,
-      },
-      { status: 200 }
+    return addCorsHeaders(
+      NextResponse.json(
+        {
+          message: "Ticket Updated",
+          ticket: updatedTicket,
+        },
+        { status: 200 }
+      )
     );
   } catch (error) {
     console.error("Error updating ticket:", error);
-    return NextResponse.json(
-      { message: "Error", error: error.message },
-      { status: 500 }
+    return addCorsHeaders(
+      NextResponse.json(
+        { message: "Error", error: error.message },
+        { status: 500 }
+      )
     );
   }
 }

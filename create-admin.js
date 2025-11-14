@@ -59,27 +59,133 @@ async function createAdminUser() {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log("Connected to MongoDB");
 
+    // Create default admin
     const existingAdmin = await User.findOne({ email: "admin@alsafa.com" });
-    if (existingAdmin) {
-      console.log("Admin user already exists");
-      return;
+    if (!existingAdmin) {
+      const adminUser = new User({
+        name: "Administrator",
+        email: "admin@alsafa.com",
+        password: "password123",
+        role: "admin",
+        active: true,
+      });
+
+      await adminUser.save();
+      console.log("Default admin user created successfully!");
+      console.log("Email: admin@alsafa.com");
+      console.log("Password: password123");
+      console.log("Role: admin");
+    } else {
+      console.log("Default admin user already exists");
     }
 
-    const adminUser = new User({
-      name: "Administrator",
-      email: "admin@alsafa.com",
-      password: "password123",
-      role: "admin",
-      active: true,
+    // Create Emmanuel admin
+    const existingEmmanuel = await User.findOne({
+      email: "Emmanuel.Lim@alsafa.com",
     });
+    if (!existingEmmanuel) {
+      const emmanuelUser = new User({
+        name: "Emmanuel Lim",
+        email: "Emmanuel.Lim@alsafa.com",
+        password: "password123",
+        role: "admin",
+        active: true,
+      });
 
-    await adminUser.save();
-    console.log("Admin user created successfully!");
-    console.log("Email: admin@alsafa.com");
-    console.log("Password: password123");
-    console.log("Role: admin");
+      await emmanuelUser.save();
+      console.log("Emmanuel admin user created successfully!");
+      console.log("Email: Emmanuel.Lim@alsafa.com");
+      console.log("Password: password123");
+      console.log("Role: admin");
+    } else {
+      console.log("Emmanuel.Lim admin user already exists");
+    }
   } catch (error) {
-    console.error("Error creating admin user:", error);
+    console.error("Error creating admin users:", error);
+  } finally {
+    await mongoose.disconnect();
+    console.log("Disconnected from MongoDB");
+  }
+
+  // Create Sam admin
+    const existingSam = await User.findOne({
+      email: "Sam.Carter@alsafa.com",
+    });
+    if (!existingSam) {
+      const rayanUser = new User({
+        name: "Sam Carter",
+        email: "Sam.Carter@alsafa.com",
+        password: "password123",
+        role: "admin",
+        active: true,
+      });
+
+      await rayanUser.save();
+      console.log("Sam admin user created successfully!");
+      console.log("Email: Sam.Carter@alsafa.com");
+      console.log("Password: password123");
+      console.log("Role: admin");
+    } else {
+      console.log("Sam.Carter admin user already exists");
+    }
+  } catch (error) {
+    console.error("Error creating admin users:", error);
+  } finally {
+    await mongoose.disconnect();
+    console.log("Disconnected from MongoDB");
+  }
+
+  // Create Sam admin
+    const existingSam = await User.findOne({
+      email: "Sam.Carter@alsafa.com",
+    });
+    if (!existingSam) {
+      const rayanUser = new User({
+        name: "Sam Carter",
+        email: "Sam.Carter@alsafa.com",
+        password: "password123",
+        role: "admin",
+        active: true,
+      });
+
+      await rayanUser.save();
+      console.log("Sam admin user created successfully!");
+      console.log("Email: Sam.Carter@alsafa.com");
+      console.log("Password: password123");
+      console.log("Role: admin");
+    } else {
+      console.log("Sam.Carter admin user already exists");
+    }
+  } catch (error) {
+    console.error("Error creating admin users:", error);
+  } finally {
+    await mongoose.disconnect();
+    console.log("Disconnected from MongoDB");
+  }
+
+  // Create Sam admin
+    const existingSam = await User.findOne({
+      email: "Sam.Carter@alsafa.com",
+    });
+    if (!existingSam) {
+      const rayanUser = new User({
+        name: "Sam Carter",
+        email: "Sam.Carter@alsafa.com",
+        password: "password123",
+        role: "admin",
+        active: true,
+      });
+
+      await rayanUser.save();
+      console.log("Sam admin user created successfully!");
+      console.log("Email: Sam.Carter@alsafa.com");
+      console.log("Password: password123");
+      console.log("Role: admin");
+    } else {
+      console.log("Sam.Carter admin user already exists");
+    }
+  } catch (error) {
+    console.error("Error creating admin users:", error);
   } finally {
     await mongoose.disconnect();
     console.log("Disconnected from MongoDB");
