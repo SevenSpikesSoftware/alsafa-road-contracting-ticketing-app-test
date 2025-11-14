@@ -100,70 +100,8 @@ async function createAdminUser() {
     } else {
       console.log("Emmanuel.Lim admin user already exists");
     }
-  } catch (error) {
-    console.error("Error creating admin users:", error);
-  } finally {
-    await mongoose.disconnect();
-    console.log("Disconnected from MongoDB");
-  }
 
-  // Create Sam admin
-    const existingSam = await User.findOne({
-      email: "Sam.Carter@alsafa.com",
-    });
-    if (!existingSam) {
-      const rayanUser = new User({
-        name: "Sam Carter",
-        email: "Sam.Carter@alsafa.com",
-        password: "password123",
-        role: "admin",
-        active: true,
-      });
-
-      await rayanUser.save();
-      console.log("Sam admin user created successfully!");
-      console.log("Email: Sam.Carter@alsafa.com");
-      console.log("Password: password123");
-      console.log("Role: admin");
-    } else {
-      console.log("Sam.Carter admin user already exists");
-    }
-  } catch (error) {
-    console.error("Error creating admin users:", error);
-  } finally {
-    await mongoose.disconnect();
-    console.log("Disconnected from MongoDB");
-  }
-
-  // Create Sam admin
-    const existingSam = await User.findOne({
-      email: "Sam.Carter@alsafa.com",
-    });
-    if (!existingSam) {
-      const rayanUser = new User({
-        name: "Sam Carter",
-        email: "Sam.Carter@alsafa.com",
-        password: "password123",
-        role: "admin",
-        active: true,
-      });
-
-      await rayanUser.save();
-      console.log("Sam admin user created successfully!");
-      console.log("Email: Sam.Carter@alsafa.com");
-      console.log("Password: password123");
-      console.log("Role: admin");
-    } else {
-      console.log("Sam.Carter admin user already exists");
-    }
-  } catch (error) {
-    console.error("Error creating admin users:", error);
-  } finally {
-    await mongoose.disconnect();
-    console.log("Disconnected from MongoDB");
-  }
-
-  // Create Sam admin
+    // Create Sam admin
     const existingSam = await User.findOne({
       email: "Sam.Carter@alsafa.com",
     });
