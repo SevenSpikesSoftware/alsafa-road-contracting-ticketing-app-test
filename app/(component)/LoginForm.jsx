@@ -135,14 +135,10 @@ const LoginForm = () => {
                 <div className="space-y-1">
                   <div className="flex justify-between">
                     <span className="font-medium">Admin 1:</span>
-                    <span>admin@alsafa.com / password123</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="font-medium">Admin 2:</span>
                     <span>Emmanuel.Lim@alsafa.com / password123</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="font-medium">Admin 3:</span>
+                    <span className="font-medium">Admin 2:</span>
                     <span>Sam.Carter@alsafa.com / password123</span>
                   </div>
                 </div>
