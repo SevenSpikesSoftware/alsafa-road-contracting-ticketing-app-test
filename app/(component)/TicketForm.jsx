@@ -2,13 +2,60 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import Ticket from "../(models)/Ticket";
 import { useAuth } from "../contexts/AuthContext";
+import TicketService from "../services/ticketService";
 
 const TicketForm = ({ ticket }) => {
   const EDITMODE = ticket._id === "new" ? false : true;
   const router = useRouter();
   const { user, canManageTicket } = useAuth();
+
+  const countries = [
+    "UAE",
+    "Saudi Arabia",
+    "Qatar", 
+    "Kuwait",
+    "Bahrain",
+    "Oman",
+    "Jordan",
+    "Lebanon",
+    "Egypt",
+    "Other",
+  ];
+
+  const locationsByCountry = {
+    UAE: [
+      "Abu Dhabi",
+      "Dubai",
+      "Sharjah", 
+      "Ajman",
+      "Umm Al Quwain",
+      "Ras Al Khaimah",
+      "Fujairah",
+      "Al Ain",
+      "Other",
+    ],
+    "Saudi Arabia": [
+      "Riyadh",
+      "Jeddah",
+      "Mecca",
+      "Medina", 
+      "Dammam",
+      "Khobar",
+      "Tabuk",
+      "Abha",
+      "Other",
+    ],
+    Qatar: ["Doha", "Al Rayyan", "Al Wakrah", "Al Khor", "Other"],
+    Kuwait: ["Kuwait City", "Hawalli", "Farwaniya", "Mubarak Al-Kabeer", "Other"],
+    Bahrain: ["Manama", "Riffa", "Muharraq", "Hamad Town", "Other"],
+    Oman: ["Muscat", "Salalah", "Nizwa", "Sur", "Sohar", "Other"],
+    Jordan: ["Amman", "Zarqa", "Irbid", "Aqaba", "Salt", "Other"],
+    Lebanon: ["Beirut", "Tripoli", "Sidon", "Tyre", "Baalbek", "Other"],
+    Egypt: ["Cairo", "Alexandria", "Giza", "Shubra El Kheima", "Port Said", "Other"],
+    Other: ["Please specify in description"],
+  };
+
   const handleChange = (e) => {
     const name = e.target.name;
     let value = e.target.value;
@@ -19,47 +66,37 @@ const TicketForm = ({ ticket }) => {
       value = parseInt(value);
     }
 
-    setFormData((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }));
+    // Reset location when country changes
+    if (name === "country") {
+      setFormData((prevState) => ({
+        ...prevState,
+        [name]: value,
+        location: "", // Reset location when country changes
+      }));
+    } else {
+      setFormData((prevState) => ({
+        ...prevState,
+        [name]: value,
+      }));
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-
-    if (EDITMODE) {
-      const res = await fetch(`${baseUrl}/api/Tickets/${ticket._id}`, {
-        method: "PUT",
-        body: JSON.stringify({ formData }),
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-      });
-
-      if (!res.ok) {
-        throw new Error("Failed to update ticket.");
+    try {
+      if (EDITMODE) {
+        await TicketService.updateTicket(ticket._id, formData);
+      } else {
+        await TicketService.createTicket(formData);
       }
-    } else {
-      const res = await fetch(`${baseUrl}/api/Tickets`, {
-        method: "POST",
-        body: JSON.stringify({ formData }),
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-      });
 
-      if (!res.ok) {
-        throw new Error("Failed to create ticket.");
-      }
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Error saving ticket:", error);
+      alert("Error: " + error.message);
     }
-
-    router.refresh();
-    router.push("/");
   };
 
   const startingTicketData = {
@@ -69,6 +106,8 @@ const TicketForm = ({ ticket }) => {
     progress: 0,
     status: "Not Started",
     category: "Hardware Problem",
+    country: "UAE",
+    location: "",
   };
 
   if (EDITMODE) {
@@ -78,6 +117,8 @@ const TicketForm = ({ ticket }) => {
     startingTicketData.progress = ticket.progress || 0;
     startingTicketData.status = ticket.status || "Not Started";
     startingTicketData.category = ticket.category || "Hardware Problem";
+    startingTicketData.country = ticket.country || "UAE";
+    startingTicketData.location = ticket.location || "";
   }
 
   const [formData, setFormData] = useState(startingTicketData);
@@ -118,8 +159,53 @@ const TicketForm = ({ ticket }) => {
           <option value="Hardware Problem">Hardware Problem</option>
           <option value="Software Issue">Software Issue</option>
           <option value="Network Issue">Network Issue</option>
+          <option value="Road Construction">Road Construction</option>
+          <option value="Equipment Maintenance">Equipment Maintenance</option>
+          <option value="Safety Issue">Safety Issue</option>
           <option value="Other">Other</option>
         </select>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label>Country</label>
+            <select
+              name="country"
+              value={formData.country}
+              onChange={handleChange}
+              required={true}
+            >
+              <option value="">Select Country</option>
+              {countries.map((country) => (
+                <option key={country} value={country}>
+                  {country}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label>Location</label>
+            <select
+              name="location"
+              value={formData.location}
+              onChange={handleChange}
+              required={true}
+              disabled={!formData.country}
+            >
+              <option value="">Select Location</option>
+              {(locationsByCountry[formData.country] || []).map((location) => (
+                <option key={location} value={location}>
+                  {location}
+                </option>
+              ))}
+            </select>
+            {!formData.country && (
+              <p className="text-sm text-gray-500 mt-1">
+                Please select a country first
+              </p>
+            )}
+          </div>
+        </div>
 
         <label>Priority</label>
         <div className="flex flex-wrap gap-4">

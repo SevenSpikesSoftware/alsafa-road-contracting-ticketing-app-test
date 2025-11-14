@@ -8,6 +8,15 @@ const TicketSchema = new Schema(
     priority: String,
     progress: String,
     status: String,
+    country: {
+      type: String,
+      required: true,
+      default: "UAE",
+    },
+    location: {
+      type: String,
+      required: true,
+    },
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
