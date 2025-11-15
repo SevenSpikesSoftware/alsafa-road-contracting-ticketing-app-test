@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Al-Safa Road Contracting - Current System Flowchart</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: #333;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        background: white;
+        margin-top: 20px;
+        margin-bottom: 20px;
+        border-radius: 15px;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+
+      .header {
+        text-align: center;
+        background: linear-gradient(135deg, #2c3e50, #3498db);
+        color: white;
+        padding: 40px 20px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      }
+
+      .header h1 {
+        font-size: 2.5em;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+      }
+
+      .header p {
+        font-size: 1.2em;
+        opacity: 0.9;
+      }
+
+      .section {
+        margin: 40px 0;
+        padding: 30px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        border-left: 5px solid #3498db;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      }
+
+      .section-title {
+        font-size: 1.8em;
+        color: #2c3e50;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .role-hierarchy {
+        display: flex;
+        justify-content: space-around;
+        gap: 20px;
+        margin: 30px 0;
+        flex-wrap: wrap;
+      }
+
+      .role-card {
+        flex: 1;
+        min-width: 250px;
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border-top: 4px solid;
+      }
+
+      .role-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+      }
+
+      .role-card.user {
+        border-top-color: #27ae60;
+      }
+
+      .role-card.engineer {
+        border-top-color: #f39c12;
+      }
+
+      .role-card.admin {
+        border-top-color: #e74c3c;
+      }
+
+      .role-icon {
+        font-size: 3em;
+        margin-bottom: 15px;
+      }
+
+      .role-card.user .role-icon {
+        color: #27ae60;
+      }
+
+      .role-card.engineer .role-icon {
+        color: #f39c12;
+      }
+
+      .role-card.admin .role-icon {
+        color: #e74c3c;
+      }
+
+      .role-title {
+        font-size: 1.5em;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #2c3e50;
+      }
+
+      .role-level {
+        background: #ecf0f1;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        color: #7f8c8d;
+        margin-bottom: 15px;
+        display: inline-block;
+      }
+
+      .permissions {
+        list-style: none;
+        text-align: left;
+      }
+
+      .permissions li {
+        padding: 5px 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .permissions li::before {
+        content: "✅";
+        font-size: 0.9em;
+      }
+
+      .workflow-steps {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        margin: 30px 0;
+        flex-wrap: wrap;
+      }
+
+      .workflow-step {
+        flex: 1;
+        min-width: 200px;
+        background: white;
+        border: 2px solid #3498db;
+        border-radius: 15px;
+        padding: 25px;
+        text-align: center;
+        position: relative;
+        transition: all 0.3s ease;
+      }
+
+      .workflow-step:hover {
+        transform: scale(1.05);
+        box-shadow: 0 10px 25px rgba(52, 152, 219, 0.2);
+      }
+
+      .workflow-step::after {
+        content: "→";
+        position: absolute;
+        right: -25px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 2em;
+        color: #3498db;
+        font-weight: bold;
+      }
+
+      .workflow-step:last-child::after {
+        display: none;
+      }
+
+      .step-number {
+        background: #3498db;
+        color: white;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 15px;
+        font-weight: bold;
+        font-size: 1.2em;
+      }
+
+      .step-title {
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 10px;
+      }
+
+      .step-description {
+        color: #7f8c8d;
+        font-size: 0.9em;
+      }
+
+      .permission-matrix {
+        overflow-x: auto;
+        margin: 30px 0;
+      }
+
+      .matrix-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: white;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .matrix-table th,
+      .matrix-table td {
+        padding: 15px;
+        text-align: center;
+        border-bottom: 1px solid #ecf0f1;
+      }
+
+      .matrix-table th {
+        background: linear-gradient(135deg, #2c3e50, #3498db);
+        color: white;
+        font-weight: bold;
+        font-size: 1.1em;
+      }
+
+      .matrix-table td {
+        font-size: 0.95em;
+      }
+
+      .matrix-table tbody tr:hover {
+        background: #f8f9fa;
+      }
+
+      .allowed {
+        color: #27ae60;
+        font-weight: bold;
+      }
+
+      .denied {
+        color: #e74c3c;
+        font-weight: bold;
+      }
+
+      .limited {
+        color: #f39c12;
+        font-weight: bold;
+      }
+
+      .flowchart {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        margin: 30px 0;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .flowchart-node {
+        background: #3498db;
+        color: white;
+        padding: 15px 25px;
+        border-radius: 10px;
+        margin: 10px;
+        display: inline-block;
+        min-width: 200px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        transition: all 0.3s ease;
+      }
+
+      .flowchart-node:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(52, 152, 219, 0.4);
+      }
+
+      .flowchart-node.decision {
+        background: #f39c12;
+        border-radius: 50px;
+      }
+
+      .flowchart-node.success {
+        background: #27ae60;
+      }
+
+      .flowchart-node.error {
+        background: #e74c3c;
+      }
+
+      .api-endpoints {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .endpoint-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border-left: 5px solid;
+        transition: transform 0.3s ease;
+      }
+
+      .endpoint-card:hover {
+        transform: translateY(-3px);
+      }
+
+      .endpoint-card.post {
+        border-left-color: #27ae60;
+      }
+
+      .endpoint-card.get {
+        border-left-color: #3498db;
+      }
+
+      .endpoint-card.put {
+        border-left-color: #f39c12;
+      }
+
+      .endpoint-card.delete {
+        border-left-color: #e74c3c;
+      }
+
+      .endpoint-method {
+        display: inline-block;
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.8em;
+        font-weight: bold;
+        color: white;
+        margin-bottom: 10px;
+      }
+
+      .method-post {
+        background: #27ae60;
+      }
+
+      .method-get {
+        background: #3498db;
+      }
+
+      .method-put {
+        background: #f39c12;
+      }
+
+      .method-delete {
+        background: #e74c3c;
+      }
+
+      .endpoint-path {
+        font-family: "Courier New", monospace;
+        font-size: 1.1em;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 15px;
+      }
+
+      .endpoint-description {
+        color: #7f8c8d;
+        line-height: 1.6;
+      }
+
+      .tech-stack {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .tech-item {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+      }
+
+      .tech-item:hover {
+        transform: translateY(-3px);
+      }
+
+      .tech-icon {
+        font-size: 2.5em;
+        margin-bottom: 15px;
+        color: #3498db;
+      }
+
+      .tech-name {
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+      }
+
+      .tech-description {
+        font-size: 0.9em;
+        color: #7f8c8d;
+      }
+
+      .accounts-list {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        margin: 20px 0;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .account-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px;
+        border-bottom: 1px solid #ecf0f1;
+        transition: background 0.3s ease;
+      }
+
+      .account-item:hover {
+        background: #f8f9fa;
+        border-radius: 10px;
+      }
+
+      .account-item:last-child {
+        border-bottom: none;
+      }
+
+      .account-email {
+        font-family: "Courier New", monospace;
+        font-weight: bold;
+        color: #2c3e50;
+      }
+
+      .account-role {
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.8em;
+        font-weight: bold;
+        color: white;
+      }
+
+      .role-admin {
+        background: #e74c3c;
+      }
+
+      .role-engineer {
+        background: #f39c12;
+      }
+
+      .role-user {
+        background: #27ae60;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .feature-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border-top: 4px solid #27ae60;
+        transition: transform 0.3s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-3px);
+      }
+
+      .feature-icon {
+        font-size: 2em;
+        color: #27ae60;
+        margin-bottom: 15px;
+      }
+
+      .feature-title {
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 10px;
+      }
+
+      .feature-description {
+        color: #7f8c8d;
+        font-size: 0.9em;
+      }
+
+      @media (max-width: 768px) {
+        .role-hierarchy {
+          flex-direction: column;
+        }
+
+        .workflow-steps {
+          flex-direction: column;
+        }
+
+        .workflow-step::after {
+          content: "↓";
+          right: 50%;
+          transform: translateX(50%);
+          bottom: -25px;
+          top: auto;
+        }
+
+        .workflow-step:last-child::after {
+          display: none;
+        }
+
+        .container {
+          margin: 10px;
+          padding: 15px;
+        }
+
+        .header h1 {
+          font-size: 2em;
+        }
+
+        .section {
+          padding: 20px;
+        }
+      }
+
+      .architecture-layer {
+        background: white;
+        margin: 20px 0;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      }
+
+      .layer-header {
+        background: linear-gradient(135deg, #2c3e50, #3498db);
+        color: white;
+        padding: 20px;
+        font-size: 1.3em;
+        font-weight: bold;
+      }
+
+      .layer-content {
+        padding: 25px;
+      }
+
+      .component-tree {
+        font-family: "Courier New", monospace;
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 10px;
+        line-height: 1.8;
+        color: #2c3e50;
+      }
+
+      .tree-folder {
+        color: #3498db;
+        font-weight: bold;
+      }
+
+      .tree-file {
+        color: #27ae60;
+      }
+
+      .summary-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin: 30px 0;
+      }
+
+      .stat-card {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        border-top: 4px solid;
+      }
+
+      .stat-card.users {
+        border-top-color: #27ae60;
+      }
+
+      .stat-card.endpoints {
+        border-top-color: #3498db;
+      }
+
+      .stat-card.components {
+        border-top-color: #f39c12;
+      }
+
+      .stat-card.features {
+        border-top-color: #e74c3c;
+      }
+
+      .stat-number {
+        font-size: 3em;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 10px;
+      }
+
+      .stat-label {
+        color: #7f8c8d;
+        font-size: 1.1em;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <div class="header">
+        <h1>🏗️ AL-SAFA ROAD CONTRACTING</h1>
+        <p>Current Ticketing System Flowchart & Architecture</p>
+      </div>
+
+      <!-- System Overview Stats -->
+      <div class="section">
+        <div class="section-title">📊 System Overview</div>
+        <div class="summary-stats">
+          <div class="stat-card users">
+            <div class="stat-number">5</div>
+            <div class="stat-label">Test User Accounts</div>
+          </div>
+          <div class="stat-card endpoints">
+            <div class="stat-number">8</div>
+            <div class="stat-label">API Endpoints</div>
+          </div>
+          <div class="stat-card components">
+            <div class="stat-number">12</div>
+            <div class="stat-label">React Components</div>
+          </div>
+          <div class="stat-card features">
+            <div class="stat-number">10</div>
+            <div class="stat-label">Core Features</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Role Hierarchy -->
+      <div class="section">
+        <div class="section-title">👥 Role Hierarchy</div>
+        <div class="role-hierarchy">
+          <div class="role-card user">
+            <div class="role-icon">👤</div>
+            <div class="role-title">USER</div>
+            <div class="role-level">Level 1</div>
+            <ul class="permissions">
+              <li>Create own tickets</li>
+              <li>View own tickets</li>
+              <li>Edit own tickets</li>
+              <li>Delete own drafts</li>
+            </ul>
+          </div>
+          <div class="role-card engineer">
+            <div class="role-icon">🔧</div>
+            <div class="role-title">ENGINEER</div>
+            <div class="role-level">Level 2</div>
+            <ul class="permissions">
+              <li>View all tickets</li>
+              <li>Update status/progress</li>
+              <li>Assign tickets</li>
+              <li>Cannot delete</li>
+            </ul>
+          </div>
+          <div class="role-card admin">
+            <div class="role-icon">⚡</div>
+            <div class="role-title">ADMIN</div>
+            <div class="role-level">Level 3</div>
+            <ul class="permissions">
+              <li>Full system access</li>
+              <li>View/edit all tickets</li>
+              <li>Delete any ticket</li>
+              <li>User management</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Authentication Flow -->
+      <div class="section">
+        <div class="section-title">🔐 Authentication & Authorization Flow</div>
+        <div class="flowchart">
+          <div style="text-align: center; margin-bottom: 30px">
+            <div class="flowchart-node">System Access Request</div>
+            <div style="margin: 10px 0; font-size: 2em; color: #3498db">↓</div>
+            <div class="flowchart-node decision">JWT Token Valid?</div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-around;
+                margin: 20px 0;
+                flex-wrap: wrap;
+              "
+            >
+              <div style="text-align: center">
+                <div style="margin: 5px 0; color: #e74c3c; font-weight: bold">
+                  NO
+                </div>
+                <div class="flowchart-node error">Redirect to Login</div>
+              </div>
+              <div style="text-align: center">
+                <div style="margin: 5px 0; color: #27ae60; font-weight: bold">
+                  YES
+                </div>
+                <div class="flowchart-node success">Get User Role</div>
+              </div>
+            </div>
+            <div style="margin: 20px 0; font-size: 2em; color: #27ae60">↓</div>
+            <div class="flowchart-node">Role-Based Authorization</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Permission Matrix -->
+      <div class="section">
+        <div class="section-title">🛡️ Permission Matrix</div>
+        <div class="permission-matrix">
+          <table class="matrix-table">
+            <thead>
+              <tr>
+                <th>ACTION</th>
+                <th>👤 USER</th>
+                <th>🔧 ENGINEER</th>
+                <th>⚡ ADMIN</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Create Ticket</strong></td>
+                <td class="allowed">✅ Yes</td>
+                <td class="allowed">✅ Yes</td>
+                <td class="allowed">✅ Yes</td>
+              </tr>
+              <tr>
+                <td><strong>View Own</strong></td>
+                <td class="allowed">✅ Yes</td>
+                <td class="allowed">✅ Yes</td>
+                <td class="allowed">✅ Yes</td>
+              </tr>
+              <tr>
+                <td><strong>View All</strong></td>
+                <td class="denied">❌ No</td>
+                <td class="allowed">✅ Yes</td>
+                <td class="allowed">✅ Yes</td>
+              </tr>
+              <tr>
+                <td><strong>Edit Own</strong></td>
+                <td class="allowed">✅ Yes</td>
+                <td class="allowed">✅ Yes</td>
+                <td class="allowed">✅ Yes</td>
+              </tr>
+              <tr>
+                <td><strong>Edit All</strong></td>
+                <td class="denied">❌ No</td>
+                <td class="limited">⚠️ Status/Progress</td>
+                <td class="allowed">✅ Yes</td>
+              </tr>
+              <tr>
+                <td><strong>Delete Own</strong></td>
+                <td class="limited">⚠️ Draft Only</td>
+                <td class="denied">❌ No</td>
+                <td class="allowed">✅ Yes</td>
+              </tr>
+              <tr>
+                <td><strong>Delete All</strong></td>
+                <td class="denied">❌ No</td>
+                <td class="denied">❌ No</td>
+                <td class="allowed">✅ Yes</td>
+              </tr>
+              <tr>
+                <td><strong>Assign Tickets</strong></td>
+                <td class="denied">❌ No</td>
+                <td class="allowed">✅ Yes</td>
+                <td class="allowed">✅ Yes</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Ticket Creation Workflow -->
+      <div class="section">
+        <div class="section-title">📝 Ticket Creation Workflow</div>
+        <div class="workflow-steps">
+          <div class="workflow-step">
+            <div class="step-number">1</div>
+            <div class="step-title">🌐 Access Form</div>
+            <div class="step-description">
+              • Navigate to /TicketPage/new<br />
+              • Check authentication<br />
+              • Load TicketForm component
+            </div>
+          </div>
+          <div class="workflow-step">
+            <div class="step-number">2</div>
+            <div class="step-title">📝 Form Validation</div>
+            <div class="step-description">
+              • Required fields check<br />
+              • Title, Description, Category<br />
+              • Priority, Country, Location
+            </div>
+          </div>
+          <div class="workflow-step">
+            <div class="step-number">3</div>
+            <div class="step-title">✅ Create Ticket</div>
+            <div class="step-description">
+              • POST /api/Tickets<br />
+              • Store in MongoDB<br />
+              • Set createdBy to current user
+            </div>
+          </div>
+          <div class="workflow-step">
+            <div class="step-number">4</div>
+            <div class="step-title">📋 View Dashboard</div>
+            <div class="step-description">
+              • Redirect to main dashboard<br />
+              • Show new ticket<br />
+              • Update UI components
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- API Endpoints -->
+      <div class="section">
+        <div class="section-title">🔄 API Endpoints</div>
+        <div class="api-endpoints">
+          <div class="endpoint-card post">
+            <div class="endpoint-method method-post">POST</div>
+            <div class="endpoint-path">/api/Tickets</div>
+            <div class="endpoint-description">
+              Create new ticket. Requires authentication and sets createdBy to
+              current user.
+            </div>
+          </div>
+          <div class="endpoint-card get">
+            <div class="endpoint-method method-get">GET</div>
+            <div class="endpoint-path">/api/Tickets</div>
+            <div class="endpoint-description">
+              Fetch tickets based on user role. Users see only their own,
+              engineers and admins see all.
+            </div>
+          </div>
+          <div class="endpoint-card get">
+            <div class="endpoint-method method-get">GET</div>
+            <div class="endpoint-path">/api/Tickets/[id]</div>
+            <div class="endpoint-description">
+              Fetch specific ticket with role-based access control and user
+              population.
+            </div>
+          </div>
+          <div class="endpoint-card put">
+            <div class="endpoint-method method-put">PUT</div>
+            <div class="endpoint-path">/api/Tickets/[id]</div>
+            <div class="endpoint-description">
+              Update ticket with role restrictions and field-level permissions.
+            </div>
+          </div>
+          <div class="endpoint-card delete">
+            <div class="endpoint-method method-delete">DELETE</div>
+            <div class="endpoint-path">/api/Tickets/[id]</div>
+            <div class="endpoint-description">
+              Delete ticket with ownership check. Admins can delete any, users
+              only their own.
+            </div>
+          </div>
+          <div class="endpoint-card post">
+            <div class="endpoint-method method-post">POST</div>
+            <div class="endpoint-path">/api/auth/login</div>
+            <div class="endpoint-description">
+              Email/password authentication with JWT token generation and
+              HTTP-only cookie.
+            </div>
+          </div>
+          <div class="endpoint-card post">
+            <div class="endpoint-method method-post">POST</div>
+            <div class="endpoint-path">/api/auth/register</div>
+            <div class="endpoint-description">
+              New user creation with password hashing and role assignment.
+            </div>
+          </div>
+          <div class="endpoint-card get">
+            <div class="endpoint-method method-get">GET</div>
+            <div class="endpoint-path">/api/auth/me</div>
+            <div class="endpoint-description">
+              Current user info with token validation for authentication state.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- System Architecture -->
+      <div class="section">
+        <div class="section-title">🔮 System Architecture</div>
+
+        <div class="architecture-layer">
+          <div class="layer-header">📱 Frontend Layer - Next.js App Router</div>
+          <div class="layer-content">
+            <div class="component-tree">
+              app/<br />
+              ├── <span class="tree-file">layout.js</span> (Global layout with
+              Nav)<br />
+              ├── <span class="tree-file">page.js</span> (Dashboard with
+              DashboardContent)<br />
+              ├── <span class="tree-folder">login/</span><br />
+              │ └── <span class="tree-file">page.js</span> (LoginForm)<br />
+              ├── <span class="tree-folder">register/</span><br />
+              │ └── <span class="tree-file">page.js</span> (Registration)<br />
+              ├── <span class="tree-folder">TicketPage/</span><br />
+              │ ├── <span class="tree-folder">new/</span><br />
+              │ │ └── <span class="tree-file">page.js</span> (Create ticket)<br />
+              │ └── <span class="tree-folder">[id]/</span><br />
+              │ └── <span class="tree-file">page.js</span> (View/edit ticket)<br />
+              ├── <span class="tree-folder">(component)/</span><br />
+              │ ├── <span class="tree-file">Nav.jsx</span> (Navigation with role
+              display)<br />
+              │ ├── <span class="tree-file">TicketCard.jsx</span> (Individual
+              ticket display)<br />
+              │ ├── <span class="tree-file">TicketForm.jsx</span> (Create/edit
+              form)<br />
+              │ ├── <span class="tree-file">DashboardContent.jsx</span> (Ticket
+              grid)<br />
+              │ └── <span class="tree-file">DeleteBlock.jsx</span> (Delete
+              confirmation)<br />
+              └── <span class="tree-folder">contexts/</span><br />
+              └── <span class="tree-file">AuthContext.js</span> (Global auth
+              state)
+            </div>
+          </div>
+        </div>
+
+        <div class="architecture-layer">
+          <div class="layer-header">🚀 API Layer - Next.js API Routes</div>
+          <div class="layer-content">
+            <div class="component-tree">
+              app/api/<br />
+              ├── <span class="tree-folder">auth/</span><br />
+              │ ├──
+              <span class="tree-file">login/route.js</span>
+              (Authentication)<br />
+              │ ├── <span class="tree-file">register/route.js</span> (User
+              creation)<br />
+              │ ├── <span class="tree-file">logout/route.js</span> (Session
+              cleanup)<br />
+              │ └── <span class="tree-file">me/route.js</span> (Current user
+              info)<br />
+              └── <span class="tree-folder">Tickets/</span><br />
+              ├── <span class="tree-file">route.js</span> (GET all, POST
+              create)<br />
+              └── <span class="tree-folder">[id]/</span><br />
+              └── <span class="tree-file">route.js</span> (GET, PUT, DELETE by
+              ID)<br />
+              <br />
+              <span class="tree-folder">services/</span><br />
+              └── <span class="tree-file">ticketService.js</span> (API call
+              abstraction)<br />
+              <br />
+              <span class="tree-folder">libs/</span><br />
+              ├── <span class="tree-file">authMiddleware.js</span> (JWT
+              validation)<br />
+              └── <span class="tree-file">mongodb.js</span> (Database
+              connection)
+            </div>
+          </div>
+        </div>
+
+        <div class="architecture-layer">
+          <div class="layer-header">🍃 Data Layer - MongoDB Atlas</div>
+          <div class="layer-content">
+            <div class="component-tree">
+              <span class="tree-folder">users collection</span><br />
+              ├── _id (ObjectId)<br />
+              ├── name (String)<br />
+              ├── email (String, unique)<br />
+              ├── password (String, hashed)<br />
+              ├── role (enum: user/engineer/admin)<br />
+              ├── active (Boolean)<br />
+              └── timestamps<br />
+              <br />
+              <span class="tree-folder">tickets collection</span><br />
+              ├── _id (ObjectId)<br />
+              ├── title, description, category<br />
+              ├── priority, progress, status<br />
+              ├── country, location<br />
+              ├── createdBy (ref: User)<br />
+              ├── assignedTo (ref: User)<br />
+              ├── active (Boolean)<br />
+              └── timestamps
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Technology Stack -->
+      <div class="section">
+        <div class="section-title">💻 Technology Stack</div>
+        <div class="tech-stack">
+          <div class="tech-item">
+            <div class="tech-icon">⚛️</div>
+            <div class="tech-name">Next.js 16</div>
+            <div class="tech-description">App Router, API Routes</div>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">🎨</div>
+            <div class="tech-name">Tailwind CSS</div>
+            <div class="tech-description">Responsive Design</div>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">🍃</div>
+            <div class="tech-name">MongoDB Atlas</div>
+            <div class="tech-description">Cloud Database</div>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">🔒</div>
+            <div class="tech-name">JWT + bcryptjs</div>
+            <div class="tech-description">Authentication</div>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">📱</div>
+            <div class="tech-name">React Context</div>
+            <div class="tech-description">State Management</div>
+          </div>
+          <div class="tech-item">
+            <div class="tech-icon">🚀</div>
+            <div class="tech-name">Vercel</div>
+            <div class="tech-description">Deployment Ready</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Current Features -->
+      <div class="section">
+        <div class="section-title">✅ Implemented Features</div>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">👥</div>
+            <div class="feature-title">Role-Based Authentication</div>
+            <div class="feature-description">
+              Three-tier role system with JWT and HTTP-only cookies
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🛡️</div>
+            <div class="feature-title">API Access Control</div>
+            <div class="feature-description">
+              Server-side authorization on all endpoints
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📝</div>
+            <div class="feature-title">CRUD Operations</div>
+            <div class="feature-description">
+              Complete ticket management with role restrictions
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🌍</div>
+            <div class="feature-title">Location Management</div>
+            <div class="feature-description">
+              Cascading country/location dropdowns
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <div class="feature-title">Responsive UI</div>
+            <div class="feature-description">Modern Tailwind CSS interface</div>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <div class="feature-title">Secure Storage</div>
+            <div class="feature-description">MongoDB with Mongoose ODM</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Accounts -->
+      <div class="section">
+        <div class="section-title">👤 Test User Accounts</div>
+        <div class="accounts-list">
+          <div class="account-item">
+            <div class="account-email">admin@alsafa.com</div>
+            <div>
+              <span style="margin-right: 15px; color: #7f8c8d"
+                >password123</span
+              >
+              <span class="account-role role-admin">ADMIN</span>
+            </div>
+          </div>
+          <div class="account-item">
+            <div class="account-email">Emmanuel.Lim@alsafa.com</div>
+            <div>
+              <span style="margin-right: 15px; color: #7f8c8d"
+                >password123</span
+              >
+              <span class="account-role role-admin">ADMIN</span>
+            </div>
+          </div>
+          <div class="account-item">
+            <div class="account-email">Sam.Carter@alsafa.com</div>
+            <div>
+              <span style="margin-right: 15px; color: #7f8c8d"
+                >password123</span
+              >
+              <span class="account-role role-admin">ADMIN</span>
+            </div>
+          </div>
+          <div class="account-item">
+            <div class="account-email">engineer@alsafa.com</div>
+            <div>
+              <span style="margin-right: 15px; color: #7f8c8d"
+                >password123</span
+              >
+              <span class="account-role role-engineer">ENGINEER</span>
+            </div>
+          </div>
+          <div class="account-item">
+            <div class="account-email">user@alsafa.com</div>
+            <div>
+              <span style="margin-right: 15px; color: #7f8c8d"
+                >password123</span
+              >
+              <span class="account-role role-user">USER</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div
+        style="
+          text-align: center;
+          margin-top: 50px;
+          padding: 30px;
+          background: linear-gradient(135deg, #2c3e50, #3498db);
+          color: white;
+          border-radius: 15px;
+        "
+      >
+        <h2>🏗️ AL-SAFA ROAD CONTRACTING TICKETING SYSTEM</h2>
+        <p style="margin: 15px 0; opacity: 0.9">
+          Current System Flowchart & Architecture Documentation
+        </p>
+        <p style="font-size: 0.9em; opacity: 0.7">
+          Generated on November 15, 2025 | Version 2.0
+        </p>
+      </div>
+    </div>
+  </body>
+</html>
