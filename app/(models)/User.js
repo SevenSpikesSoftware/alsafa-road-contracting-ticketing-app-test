@@ -20,9 +20,79 @@ const UserSchema = new Schema(
     },
     role: {
       type: String,
-      enum: ["admin", "engineer", "user"],
+      enum: [
+        "user",
+        "engineer",
+        "supervisor",
+        "manager",
+        "procurement_officer",
+        "finance_manager",
+        "budget_manager",
+        "admin",
+      ],
       default: "user",
     },
+
+    // Department and Position
+    department: {
+      type: String,
+      enum: [
+        "ADMINISTRATION",
+        "ENGINEERING",
+        "OPERATIONS",
+        "FINANCE",
+        "HR",
+        "IT",
+        "PROCUREMENT",
+        "PROJECT_MANAGEMENT",
+        "QUALITY_CONTROL",
+        "SAFETY",
+        "MAINTENANCE",
+      ],
+    },
+
+    position: String,
+    employeeId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+
+    // Office Location
+    office: {
+      type: String,
+      enum: [
+        "WARSAN_3_SITE_OFFICE",
+        "JORDAN_OFFICE",
+        "MAIN_OFFICE",
+        "SITE_OFFICE_1",
+        "SITE_OFFICE_2",
+        "WAREHOUSE",
+        "OTHER",
+      ],
+    },
+
+    // Approval Limits
+    approvalLimits: {
+      requisition: {
+        type: Number,
+        default: 0,
+      },
+      purchaseOrder: {
+        type: Number,
+        default: 0,
+      },
+    },
+
+    // Reporting Structure
+    reportingManager: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+    },
+
+    // Contact Information
+    phone: String,
+    extension: String,
     active: {
       type: Boolean,
       default: true,
