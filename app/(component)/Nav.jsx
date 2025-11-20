@@ -9,6 +9,8 @@ import {
   faUser,
   faBell,
   faSearch,
+  faShoppingCart,
+  faClipboardList,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import Link from "next/link";
@@ -90,11 +92,25 @@ const Nav = () => {
                 </Link>
                 <Link
                   href="/TicketPage/new"
-                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
                 >
                   <FontAwesomeIcon icon={faTicket} className="mr-2" />
                   New Ticket
                 </Link>
+                {/*                 <Link
+                  href="/requisitions"
+                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+                >
+                  <FontAwesomeIcon icon={faShoppingCart} className="mr-2" />
+                  Requisitions
+                </Link>
+                <Link
+                  href="/requisitions/new"
+                  className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+                >
+                  <FontAwesomeIcon icon={faClipboardList} className="mr-2" />
+                  New Requisition
+                </Link> */}
               </div>
             )}
           </div>

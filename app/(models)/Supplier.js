@@ -2,7 +2,6 @@ import mongoose, { Schema } from "mongoose";
 
 const SupplierSchema = new Schema(
   {
-    // Basic Information
     supplierCode: {
       type: String,
       unique: true,
@@ -16,7 +15,6 @@ const SupplierSchema = new Schema(
     },
     tradeName: String,
 
-    // Contact Information
     contactPerson: {
       name: {
         type: String,
@@ -35,7 +33,6 @@ const SupplierSchema = new Schema(
       mobile: String,
     },
 
-    // Address Information
     address: {
       street: String,
       city: String,
@@ -48,14 +45,12 @@ const SupplierSchema = new Schema(
       poBox: String,
     },
 
-    // Business Information
     businessLicense: String,
     taxNumber: String,
     vatNumber: String,
     tradeNumber: String,
     establishmentCard: String,
 
-    // Categories and Capabilities
     categories: [
       {
         type: String,
@@ -77,7 +72,6 @@ const SupplierSchema = new Schema(
 
     specializations: [String],
 
-    // Financial Information
     paymentTerms: {
       type: String,
       enum: ["NET_15", "NET_30", "NET_45", "NET_60", "ADVANCE", "COD"],
@@ -93,7 +87,6 @@ const SupplierSchema = new Schema(
       default: 0,
     },
 
-    // Performance Metrics
     rating: {
       type: Number,
       min: 1,
@@ -121,7 +114,6 @@ const SupplierSchema = new Schema(
       max: 5,
     },
 
-    // Status and Approval
     status: {
       type: String,
       enum: ["PENDING", "APPROVED", "REJECTED", "SUSPENDED", "BLACKLISTED"],
@@ -134,7 +126,6 @@ const SupplierSchema = new Schema(
     },
     approvedDate: Date,
 
-    // Banking Information
     bankDetails: {
       bankName: String,
       accountNumber: String,
@@ -143,7 +134,6 @@ const SupplierSchema = new Schema(
       accountHolderName: String,
     },
 
-    // Documents and Attachments
     documents: [
       {
         type: {
@@ -169,13 +159,11 @@ const SupplierSchema = new Schema(
       },
     ],
 
-    // System Fields
     active: {
       type: Boolean,
       default: true,
     },
 
-    // Audit Information
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -191,7 +179,6 @@ const SupplierSchema = new Schema(
   }
 );
 
-// Auto-generate supplier code
 SupplierSchema.pre("save", async function (next) {
   if (!this.supplierCode) {
     const count = await mongoose.model("Supplier").countDocuments();
@@ -200,7 +187,6 @@ SupplierSchema.pre("save", async function (next) {
   next();
 });
 
-// Indexes
 SupplierSchema.index({ supplierCode: 1 });
 SupplierSchema.index({ companyName: 1 });
 SupplierSchema.index({ categories: 1, status: 1 });

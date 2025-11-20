@@ -54,7 +54,6 @@ const RequisitionForm = ({ requisition }) => {
     const newItems = [...formData.items];
     newItems[index][field] = value;
 
-    // Auto-calculate total price
     if (field === "quantity" || field === "unitPrice") {
       newItems[index].totalPrice =
         newItems[index].quantity * newItems[index].unitPrice;
@@ -83,6 +82,7 @@ const RequisitionForm = ({ requisition }) => {
       requestedBy: user._id,
       staffName: user.name,
       emailId: user.email,
+      status: "SUBMITTED",
     };
 
     try {
@@ -96,11 +96,17 @@ const RequisitionForm = ({ requisition }) => {
       });
 
       if (response.ok) {
-        // Handle success
+        const result = await response.json();
         alert("Requisition submitted successfully!");
+
+        window.location.href = "/requisitions";
+      } else {
+        const error = await response.json();
+        alert("Error: " + (error.message || "Failed to submit requisition"));
       }
     } catch (error) {
       console.error("Error submitting requisition:", error);
+      alert("Error: " + error.message);
     }
   };
 

@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 
 export function middleware(request) {
-  // Handle CORS
   const response = NextResponse.next();
 
-  // Add CORS headers
   response.headers.set("Access-Control-Allow-Origin", "*");
   response.headers.set("Access-Control-Allow-Credentials", "true");
   response.headers.set(
@@ -16,7 +14,6 @@ export function middleware(request) {
     "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization"
   );
 
-  // Handle preflight requests
   if (request.method === "OPTIONS") {
     return new Response(null, { status: 200, headers: response.headers });
   }

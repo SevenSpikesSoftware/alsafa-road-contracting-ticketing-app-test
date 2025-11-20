@@ -173,7 +173,6 @@ export async function PUT(req, { params }) {
     }
 
     if (user.role === "admin") {
-      // Admins can update all fields
     } else if (user.role === "engineer") {
       const allowedFields = ["status", "progress", "assignedTo"];
       const updateFields = Object.keys(ticketData);

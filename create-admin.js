@@ -1,6 +1,3 @@
-// Test script to create an admin user
-// Run this with: node create-admin.js
-
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 require("dotenv").config({ path: ".env.local" });
@@ -39,7 +36,6 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Hash password before saving
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
 
@@ -59,7 +55,6 @@ async function createAdminUser() {
     await mongoose.connect(process.env.MONGODB_URI);
     console.log("Connected to MongoDB");
 
-    // Create default admin
     const existingAdmin = await User.findOne({ email: "admin@alsafa.com" });
     if (!existingAdmin) {
       const adminUser = new User({
@@ -79,7 +74,6 @@ async function createAdminUser() {
       console.log("Default admin user already exists");
     }
 
-    // Create Emmanuel admin
     const existingEmmanuel = await User.findOne({
       email: "Emmanuel.Lim@alsafa.com",
     });
@@ -101,7 +95,6 @@ async function createAdminUser() {
       console.log("Emmanuel.Lim admin user already exists");
     }
 
-    // Create Sam admin
     const existingSam = await User.findOne({
       email: "Sam.Carter@alsafa.com",
     });

@@ -2,20 +2,17 @@ import mongoose, { Schema } from "mongoose";
 
 const RequisitionSchema = new Schema(
   {
-    // Basic Information
     requisitionNumber: {
       type: String,
       unique: true,
       required: true,
-      // Auto-generate: REQ-2025-000001
     },
     lpoNumber: {
       type: String,
-      sparse: true, // Allows multiple null values
+      sparse: true,
       index: true,
     },
 
-    // Request Details
     category: {
       type: String,
       enum: [
@@ -51,7 +48,6 @@ const RequisitionSchema = new Schema(
       ],
     },
 
-    // Items Array - Multiple items per requisition
     items: [
       {
         description: {
@@ -80,7 +76,6 @@ const RequisitionSchema = new Schema(
       },
     ],
 
-    // Financial Information
     totalAmount: {
       type: Number,
       default: 0,
@@ -99,13 +94,12 @@ const RequisitionSchema = new Schema(
       min: 0,
     },
 
-    // Staff and Department Information
     requestedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
-    staffName: String, // For display purposes
+    staffName: String,
     emailId: String,
     department: {
       type: String,
@@ -125,7 +119,6 @@ const RequisitionSchema = new Schema(
       required: true,
     },
 
-    // Location Information
     office: {
       type: String,
       enum: [
@@ -141,7 +134,6 @@ const RequisitionSchema = new Schema(
     },
     deliveryLocation: String,
 
-    // Status and Workflow
     status: {
       type: String,
       enum: [
@@ -168,12 +160,10 @@ const RequisitionSchema = new Schema(
       default: "NORMAL",
     },
 
-    // Comments and Notes
     comments: String,
     justification: String,
     internalNotes: String,
 
-    // Approval Workflow
     approvals: [
       {
         approvedBy: {
@@ -187,11 +177,10 @@ const RequisitionSchema = new Schema(
           type: String,
           enum: ["APPROVED", "REJECTED", "REQUEST_CHANGES"],
         },
-        level: Number, // 1: Supervisor, 2: Manager, 3: Finance, etc.
+        level: Number,
       },
     ],
 
-    // Dates
     requestedDate: {
       type: Date,
       default: Date.now,
@@ -200,7 +189,6 @@ const RequisitionSchema = new Schema(
     approvedDate: Date,
     completedDate: Date,
 
-    // Procurement Information
     supplier: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Supplier",
@@ -209,7 +197,6 @@ const RequisitionSchema = new Schema(
     invoiceNumber: String,
     deliveryDate: Date,
 
-    // Attachments
     attachments: [
       {
         filename: String,
@@ -228,13 +215,11 @@ const RequisitionSchema = new Schema(
       },
     ],
 
-    // System Fields
     active: {
       type: Boolean,
       default: true,
     },
 
-    // Audit Trail
     history: [
       {
         action: String,
@@ -258,7 +243,6 @@ const RequisitionSchema = new Schema(
   }
 );
 
-// Auto-generate requisition number
 RequisitionSchema.pre("save", async function (next) {
   if (!this.requisitionNumber) {
     const count = await mongoose.model("Requisition").countDocuments();
@@ -269,7 +253,6 @@ RequisitionSchema.pre("save", async function (next) {
     )}`;
   }
 
-  // Calculate total amount
   if (this.items && this.items.length > 0) {
     this.totalAmount = this.items.reduce((total, item) => {
       return total + (item.totalPrice || item.quantity * item.unitPrice);
@@ -279,7 +262,6 @@ RequisitionSchema.pre("save", async function (next) {
   next();
 });
 
-// Indexes for performance
 RequisitionSchema.index({ requisitionNumber: 1 });
 RequisitionSchema.index({ status: 1, department: 1 });
 RequisitionSchema.index({ requestedBy: 1, createdAt: -1 });

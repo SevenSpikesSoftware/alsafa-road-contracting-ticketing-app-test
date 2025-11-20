@@ -2,14 +2,12 @@ import mongoose, { Schema } from "mongoose";
 
 const PurchaseOrderSchema = new Schema(
   {
-    // PO Information
     poNumber: {
       type: String,
       unique: true,
       required: true,
     },
 
-    // Related Documents
     requisition: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Requisition",
@@ -22,7 +20,6 @@ const PurchaseOrderSchema = new Schema(
       required: true,
     },
 
-    // PO Details
     items: [
       {
         description: {
@@ -60,7 +57,6 @@ const PurchaseOrderSchema = new Schema(
       },
     ],
 
-    // Financial Information
     subtotal: {
       type: Number,
       required: true,
@@ -88,7 +84,6 @@ const PurchaseOrderSchema = new Schema(
       enum: ["AED", "USD", "EUR", "SAR", "QAR"],
     },
 
-    // Terms and Conditions
     paymentTerms: {
       type: String,
       enum: ["NET_15", "NET_30", "NET_45", "NET_60", "ADVANCE", "COD"],
@@ -97,7 +92,6 @@ const PurchaseOrderSchema = new Schema(
     deliveryTerms: String,
     warrantyPeriod: String,
 
-    // Dates
     poDate: {
       type: Date,
       default: Date.now,
@@ -105,7 +99,6 @@ const PurchaseOrderSchema = new Schema(
     expectedDeliveryDate: Date,
     actualDeliveryDate: Date,
 
-    // Delivery Information
     deliveryAddress: {
       office: String,
       street: String,
@@ -114,7 +107,6 @@ const PurchaseOrderSchema = new Schema(
       phone: String,
     },
 
-    // Status Tracking
     status: {
       type: String,
       enum: [
@@ -131,14 +123,12 @@ const PurchaseOrderSchema = new Schema(
       default: "DRAFT",
     },
 
-    // Approvals
     approvedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
     approvalDate: Date,
 
-    // Delivery Tracking
     deliveries: [
       {
         deliveryDate: {
@@ -162,11 +152,10 @@ const PurchaseOrderSchema = new Schema(
           ref: "User",
         },
         deliveryNote: String,
-        signature: String, // Base64 encoded signature
+        signature: String,
       },
     ],
 
-    // Invoice Information
     invoices: [
       {
         invoiceNumber: String,
@@ -181,12 +170,10 @@ const PurchaseOrderSchema = new Schema(
       },
     ],
 
-    // Comments and Notes
     comments: String,
     internalNotes: String,
     supplierNotes: String,
 
-    // Attachments
     attachments: [
       {
         filename: String,
@@ -208,13 +195,11 @@ const PurchaseOrderSchema = new Schema(
       },
     ],
 
-    // System Fields
     active: {
       type: Boolean,
       default: true,
     },
 
-    // Audit Trail
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -226,7 +211,6 @@ const PurchaseOrderSchema = new Schema(
   }
 );
 
-// Auto-generate PO number
 PurchaseOrderSchema.pre("save", async function (next) {
   if (!this.poNumber) {
     const count = await mongoose.model("PurchaseOrder").countDocuments();
@@ -234,7 +218,6 @@ PurchaseOrderSchema.pre("save", async function (next) {
     this.poNumber = `PO-${year}-${String(count + 1).padStart(6, "0")}`;
   }
 
-  // Calculate totals
   if (this.items && this.items.length > 0) {
     this.subtotal = this.items.reduce((sum, item) => sum + item.totalPrice, 0);
     this.vatAmount = (this.subtotal * this.vatRate) / 100;
@@ -244,7 +227,6 @@ PurchaseOrderSchema.pre("save", async function (next) {
   next();
 });
 
-// Indexes
 PurchaseOrderSchema.index({ poNumber: 1 });
 PurchaseOrderSchema.index({ requisition: 1 });
 PurchaseOrderSchema.index({ supplier: 1, status: 1 });

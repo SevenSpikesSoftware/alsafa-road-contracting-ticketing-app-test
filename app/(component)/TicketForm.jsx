@@ -79,12 +79,11 @@ const TicketForm = ({ ticket }) => {
       value = parseInt(value);
     }
 
-    // Reset location when country changes
     if (name === "country") {
       setFormData((prevState) => ({
         ...prevState,
         [name]: value,
-        location: "", // Reset location when country changes
+        location: "",
       }));
     } else {
       setFormData((prevState) => ({

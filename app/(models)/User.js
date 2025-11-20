@@ -33,7 +33,6 @@ const UserSchema = new Schema(
       default: "user",
     },
 
-    // Department and Position
     department: {
       type: String,
       enum: [
@@ -58,7 +57,6 @@ const UserSchema = new Schema(
       sparse: true,
     },
 
-    // Office Location
     office: {
       type: String,
       enum: [
@@ -72,7 +70,6 @@ const UserSchema = new Schema(
       ],
     },
 
-    // Approval Limits
     approvalLimits: {
       requisition: {
         type: Number,
@@ -84,13 +81,11 @@ const UserSchema = new Schema(
       },
     },
 
-    // Reporting Structure
     reportingManager: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
     },
 
-    // Contact Information
     phone: String,
     extension: String,
     active: {

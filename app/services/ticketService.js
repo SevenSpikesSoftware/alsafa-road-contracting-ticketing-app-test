@@ -1,4 +1,3 @@
-// API service for handling tickets
 class TicketService {
   static async createTicket(formData) {
     try {

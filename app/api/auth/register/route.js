@@ -26,7 +26,7 @@ export async function POST(req) {
       name,
       email,
       password,
-      role: role || "user", // Default to user role if not specified
+      role: role || "user",
       active: true,
     });
 

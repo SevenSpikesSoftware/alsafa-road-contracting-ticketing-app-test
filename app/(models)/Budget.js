@@ -2,7 +2,6 @@ import mongoose, { Schema } from "mongoose";
 
 const BudgetSchema = new Schema(
   {
-    // Budget Identification
     budgetCode: {
       type: String,
       unique: true,
@@ -15,7 +14,6 @@ const BudgetSchema = new Schema(
     },
     description: String,
 
-    // Hierarchy
     department: {
       type: String,
       required: true,
@@ -44,7 +42,6 @@ const BudgetSchema = new Schema(
       ref: "Project",
     },
 
-    // Budget Amounts
     totalBudget: {
       type: Number,
       required: true,
@@ -77,7 +74,6 @@ const BudgetSchema = new Schema(
       },
     },
 
-    // Time Period
     fiscalYear: {
       type: Number,
       required: true,
@@ -92,7 +88,6 @@ const BudgetSchema = new Schema(
       required: true,
     },
 
-    // Categories
     categories: [
       {
         category: String,
@@ -104,14 +99,12 @@ const BudgetSchema = new Schema(
       },
     ],
 
-    // Budget Manager
     budgetManager: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
       required: true,
     },
 
-    // Approval Settings
     approvalLimits: [
       {
         role: String,
@@ -119,20 +112,17 @@ const BudgetSchema = new Schema(
       },
     ],
 
-    // Status
     status: {
       type: String,
       enum: ["DRAFT", "APPROVED", "ACTIVE", "FROZEN", "CLOSED"],
       default: "DRAFT",
     },
 
-    // System Fields
     active: {
       type: Boolean,
       default: true,
     },
 
-    // Audit
     createdBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -144,7 +134,6 @@ const BudgetSchema = new Schema(
   }
 );
 
-// Calculate available amount before save
 BudgetSchema.pre("save", function (next) {
   this.availableAmount =
     this.totalBudget -
@@ -154,7 +143,6 @@ BudgetSchema.pre("save", function (next) {
   next();
 });
 
-// Indexes
 BudgetSchema.index({ budgetCode: 1 });
 BudgetSchema.index({ department: 1, fiscalYear: 1 });
 BudgetSchema.index({ costCenter: 1, status: 1 });

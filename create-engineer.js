@@ -1,6 +1,3 @@
-// Test script to create an engineer user
-// Run this with: node create-engineer.js
-
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 require("dotenv").config({ path: ".env.local" });
@@ -39,7 +36,6 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-// Hash password before saving
 userSchema.pre("save", async function (next) {
   if (!this.isModified("password")) return next();
 
