@@ -109,26 +109,16 @@ const AssetForm = ({ asset }) => {
     try {
       // Mock users data for testing without backend
       const mockUsers = [
-        { _id: "1", name: "John Doe", email: "john@alsafa.com" },
-        { _id: "2", name: "Jane Smith", email: "jane@alsafa.com" },
-        { _id: "3", name: "Mike Johnson", email: "mike@alsafa.com" },
-        { _id: "4", name: "Sarah Wilson", email: "sarah@alsafa.com" },
-        { _id: "5", name: "Ahmed Al-Rashid", email: "ahmed@alsafa.com" },
+        { _id: "1", name: "Emmanuel Lim", email: "Emmanuel.Lim@alsafa.com" },
+        { _id: "2", name: "Sam Carter", email: "Sam.Carter@alsafa.com" },
+        { _id: "3", name: "Engineer", email: "engineer@alsafa.com" },
+        { _id: "4", name: "User", email: "user@alsafa.com" }
       ];
 
       setUsers(mockUsers);
 
-      // Uncomment below when backend is ready:
-      // const response = await fetch("/api/auth/users", {
-      //   credentials: "include",
-      // });
-      // if (response.ok) {
-      //   const data = await response.json();
-      //   setUsers(data.users || []);
-      // }
     } catch (error) {
       console.error("Error fetching users:", error);
-      // Fallback to mock data
       setUsers([
         { _id: "1", name: "John Doe", email: "john@alsafa.com" },
         { _id: "2", name: "Jane Smith", email: "jane@alsafa.com" },
@@ -198,33 +188,6 @@ const AssetForm = ({ asset }) => {
           }\n\n` +
           `Note: This is a demo. No data was actually saved.`
       );
-
-      // Uncomment below when backend API is ready:
-      /*
-      let response;
-      if (EDITMODE) {
-        response = await fetch(`/api/assets/${asset._id}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify(submitData),
-        });
-      } else {
-        response = await fetch("/api/assets", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify(submitData),
-        });
-      }
-
-      if (response.ok) {
-        router.push("/assets");
-      } else {
-        const errorData = await response.json();
-        alert("Error: " + (errorData.message || "Failed to save asset"));
-      }
-      */
     } catch (error) {
       console.error("Error saving asset:", error);
       alert("Error: " + error.message);
