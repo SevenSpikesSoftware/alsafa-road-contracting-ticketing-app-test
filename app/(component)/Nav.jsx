@@ -97,6 +97,13 @@ const Nav = () => {
                   <FontAwesomeIcon icon={faTicket} className="mr-2" />
                   New Ticket
                 </Link>
+                <Link
+                  href="/assets"
+                  className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
+                >
+                  <FontAwesomeIcon icon={faTools} className="mr-2" />
+                  Assets (Demo)
+                </Link>
                 {/*                 <Link
                   href="/requisitions"
                   className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
