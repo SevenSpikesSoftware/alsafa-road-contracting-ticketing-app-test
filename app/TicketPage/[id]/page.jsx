@@ -1,43 +1,89 @@
+"use client";
+
 import TicketForm from "@/app/(component)/TicketForm";
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { useAuth } from "../../contexts/AuthContext";
+import { useRouter } from "next/navigation";
 
-const getTicketbyId = async (id) => {
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-    const res = await fetch(`${baseUrl}/api/Tickets/${id}`, {
-      cache: "no-store",
-    });
+const TicketPage = ({ params }) => {
+  const { user, loading } = useAuth();
+  const router = useRouter();
+  const [ticket, setTicket] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-    if (!res.ok) {
-      throw new Error(`Failed to get ticket! status: ${res.status}`);
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/login");
     }
+  }, [user, loading, router]);
 
-    return res.json();
-  } catch (error) {
-    console.log(error);
-  }
-};
+  useEffect(() => {
+    const fetchTicket = async () => {
+      if (!user) return;
 
-const TicketPage = async ({ params }) => {
-  const { id } = await params;
-  const EDITMODE = id === "new" ? false : true;
-  let updateTicketData = {};
+      const resolvedParams = await params;
+      const { id } = resolvedParams;
+      const EDITMODE = id === "new" ? false : true;
 
-  if (EDITMODE) {
-    try {
-      const response = await getTicketbyId(id);
-      updateTicketData = response?.foundTicket || {};
-    } catch (error) {
-      console.error("Error fetching ticket:", error);
-      updateTicketData = {};
-    }
-  } else {
-    updateTicketData = {
-      _id: "new",
+      if (EDITMODE) {
+        try {
+          const res = await fetch(`/api/Tickets/${id}`, {
+            credentials: "include",
+            cache: "no-store",
+          });
+
+          if (!res.ok) {
+            throw new Error(`Failed to get ticket! status: ${res.status}`);
+          }
+
+          const response = await res.json();
+          setTicket(response?.foundTicket || {});
+        } catch (error) {
+          console.error("Error fetching ticket:", error);
+          setError(error.message);
+          setTicket({});
+        }
+      } else {
+        setTicket({
+          _id: "new",
+        });
+      }
+      setIsLoading(false);
     };
+
+    fetchTicket();
+  }, [user, params]);
+
+  if (loading || isLoading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
+      </div>
+    );
   }
 
-  return <TicketForm ticket={updateTicketData} />;
+  if (!user) {
+    return null;
+  }
+
+  if (error) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <div className="text-red-500">Error loading ticket: {error}</div>
+      </div>
+    );
+  }
+
+  if (!ticket) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <div>Loading ticket...</div>
+      </div>
+    );
+  }
+
+  return <TicketForm ticket={ticket} />;
 };
 
 export default TicketPage;

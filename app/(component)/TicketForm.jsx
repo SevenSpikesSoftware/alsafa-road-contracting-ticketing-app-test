@@ -111,29 +111,35 @@ const TicketForm = ({ ticket }) => {
     }
   };
 
-  const startingTicketData = {
-    title: "",
-    description: "",
-    priority: 1,
-    progress: 0,
-    status: "Not Started",
-    category: "Hardware Problem",
-    country: "UAE",
-    location: "",
+  const getInitialFormData = () => {
+    const defaultData = {
+      title: "",
+      description: "",
+      priority: 1,
+      progress: 0,
+      status: "Not Started",
+      category: "Hardware Problem",
+      country: "UAE",
+      location: "",
+    };
+
+    if (EDITMODE && ticket) {
+      return {
+        title: ticket.title || "",
+        description: ticket.description || "",
+        priority: ticket.priority || 1,
+        progress: ticket.progress || 0,
+        status: ticket.status || "Not Started",
+        category: ticket.category || "Hardware Problem",
+        country: ticket.country || "UAE",
+        location: ticket.location || "",
+      };
+    }
+
+    return defaultData;
   };
 
-  if (EDITMODE) {
-    startingTicketData.title = ticket.title || "";
-    startingTicketData.description = ticket.description || "";
-    startingTicketData.priority = ticket.priority || 1;
-    startingTicketData.progress = ticket.progress || 0;
-    startingTicketData.status = ticket.status || "Not Started";
-    startingTicketData.category = ticket.category || "Hardware Problem";
-    startingTicketData.country = ticket.country || "UAE";
-    startingTicketData.location = ticket.location || "";
-  }
-
-  const [formData, setFormData] = useState(startingTicketData);
+  const [formData, setFormData] = useState(getInitialFormData);
   return (
     <div className="flex justify-center">
       <form
