@@ -1,7 +1,7 @@
-import Requisition from "../../../../(models)/Requisition";
+import Requisition from "../../../(models)/Requisition";
 import { NextResponse } from "next/server";
-import connectMongoDB from "../../../../libs/mongodb";
-import { authMiddleware } from "../../../../libs/authMiddleware";
+import connectMongoDB from "../../../libs/mongodb";
+import { authMiddleware } from "../../../libs/authMiddleware";
 
 export async function GET(req, { params }) {
   try {
