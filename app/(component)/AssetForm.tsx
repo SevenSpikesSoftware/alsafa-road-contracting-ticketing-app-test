@@ -3,7 +3,13 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../contexts/AuthContext";
-import { IAsset, AssetCategory, AssetStatus, Department } from "../types";
+import {
+  IAsset,
+  IUser,
+  AssetCategory,
+  AssetStatus,
+  Department,
+} from "../types";
 
 interface AssetFormProps {
   asset: Partial<IAsset> & { _id: string };
@@ -97,13 +103,14 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
     depreciationRate: "10",
   });
 
-  interface User {
+  // Use a simplified user interface for the assignment dropdown
+  interface SimpleUser {
     _id: string;
     name: string;
     email: string;
   }
 
-  const [users, setUsers] = useState<User[]>([]);
+  const [users, setUsers] = useState<SimpleUser[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
 
   const formatDateForInput = (date: Date | string | undefined): string => {

@@ -1,21 +1,27 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
+import { IUser } from "../types";
 
-interface User {
-  id: string;
-  _id: string;
-  name: string;
-  email: string;
-  role: 'admin' | 'engineer' | 'user';
+interface User extends IUser {
+  id: string; // Keep the id property for backward compatibility
 }
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   isAuthenticated: boolean;
-  login: (email: string, password: string) => Promise<{ success: boolean; message?: string }>;
+  login: (
+    email: string,
+    password: string
+  ) => Promise<{ success: boolean; message?: string }>;
   logout: () => Promise<void>;
   hasRole: (requiredRole: string) => boolean;
 }
@@ -46,7 +52,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const checkAuth = async (): Promise<void> => {
     try {
       const res = await fetch("/api/auth/me", {
-        credentials: 'include',
+        credentials: "include",
       });
       if (res.ok) {
         const userData = await res.json();
@@ -62,14 +68,17 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   };
 
-  const login = async (email: string, password: string): Promise<{ success: boolean; message?: string }> => {
+  const login = async (
+    email: string,
+    password: string
+  ): Promise<{ success: boolean; message?: string }> => {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        credentials: 'include',
+        credentials: "include",
         body: JSON.stringify({ email, password }),
       });
 
@@ -92,9 +101,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = async (): Promise<void> => {
     try {
-      await fetch("/api/auth/logout", { 
+      await fetch("/api/auth/logout", {
         method: "POST",
-        credentials: 'include',
+        credentials: "include",
       });
       setUser(null);
       router.push("/login");
@@ -105,16 +114,16 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const hasRole = (requiredRole: string): boolean => {
     if (!user) return false;
-    
-    const roleHierarchy: Record<string, number> = { 
-      user: 1, 
-      engineer: 2, 
-      admin: 3 
+
+    const roleHierarchy: Record<string, number> = {
+      user: 1,
+      engineer: 2,
+      admin: 3,
     };
-    
+
     const userLevel = roleHierarchy[user.role] || 0;
     const requiredLevel = roleHierarchy[requiredRole] || 0;
-    
+
     return userLevel >= requiredLevel;
   };
 
@@ -127,9 +136,5 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     isAuthenticated: !!user,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
