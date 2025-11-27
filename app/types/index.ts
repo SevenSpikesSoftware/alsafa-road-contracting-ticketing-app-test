@@ -1,6 +1,5 @@
 import { Types } from "mongoose";
 
-// User Types
 export interface IUser {
   _id: string;
   name: string;
@@ -20,7 +19,6 @@ export interface UserFormData {
   role: "user" | "engineer" | "admin";
 }
 
-// Ticket Types
 export interface ITicket {
   _id: string;
   title: string;
@@ -49,7 +47,6 @@ export interface TicketFormData {
   location: string;
 }
 
-// Asset Types
 export type AssetCategory =
   | "CONSTRUCTION_EQUIPMENT"
   | "VEHICLES"
@@ -134,7 +131,6 @@ export interface AssetFormData {
   depreciationRate: string;
 }
 
-// API Response Types
 export interface ApiResponse<T = any> {
   message: string;
   data?: T;
@@ -157,7 +153,6 @@ export interface AuthResponse extends ApiResponse {
   token?: string;
 }
 
-//  Requisition Types
 export interface IRequisitionItem {
   description: string;
   quantity: number;
@@ -196,7 +191,6 @@ export interface IRequisition {
   updatedAt: string;
 }
 
-// Component Props Types
 export interface TicketCardProps {
   ticket: ITicket;
 }
@@ -213,7 +207,6 @@ export interface RequisitionFormProps {
   requisition: Partial<IRequisition> & { _id: string };
 }
 
-// Auth Context Types
 export interface AuthContextType {
   user: IUser | null;
   loading: boolean;
@@ -229,18 +222,15 @@ export interface AuthContextType {
   canDeleteTicket: (ticket: ITicket) => boolean;
 }
 
-// Next.js API Types
 export interface NextApiRequestWithUser extends Request {
   user: IUser;
 }
 
-// Database Connection Types
 export interface MongooseConnection {
   conn: any;
   promise: Promise<any> | null;
 }
 
-// Form Event Types
 export type FormEvent = React.FormEvent<HTMLFormElement>;
 export type ChangeEvent = React.ChangeEvent<
   HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement

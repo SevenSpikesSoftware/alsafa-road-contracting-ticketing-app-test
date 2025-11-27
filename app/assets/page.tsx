@@ -27,7 +27,6 @@ const AssetsTestPage = () => {
     return null;
   }
 
-  // Mock asset data for testing - you can switch between these
   const mockNewAsset = { _id: "new" };
 
   const mockEditAsset = {
@@ -52,10 +51,7 @@ const AssetsTestPage = () => {
     assetNumber: "AST-2024-000123",
   };
 
-  // Change this to test different scenarios:
-  // - Use mockNewAsset to test creating a new asset
-  // - Use mockEditAsset to test editing an existing asset
-  const assetToTest = mockNewAsset; // Change this to mockEditAsset to test edit mode
+  const assetToTest = mockNewAsset;
 
   return (
     <div>

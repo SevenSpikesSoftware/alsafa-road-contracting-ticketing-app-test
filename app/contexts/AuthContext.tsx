@@ -11,7 +11,7 @@ import { useRouter } from "next/navigation";
 import { IUser } from "../types";
 
 interface User extends IUser {
-  id: string; // Keep the id property for backward compatibility
+  id: string;
 }
 
 interface AuthContextType {

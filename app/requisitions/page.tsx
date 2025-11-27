@@ -19,7 +19,6 @@ import {
   faClock,
 } from "@fortawesome/free-solid-svg-icons";
 
-// Type definitions
 interface IRequisition {
   _id: string;
   requisitionNumber: string;

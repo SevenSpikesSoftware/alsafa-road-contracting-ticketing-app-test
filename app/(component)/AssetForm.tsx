@@ -103,7 +103,6 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
     depreciationRate: "10",
   });
 
-  // Use a simplified user interface for the assignment dropdown
   interface SimpleUser {
     _id: string;
     name: string;
@@ -158,7 +157,6 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
 
   const fetchUsers = async () => {
     try {
-      // Mock users data for testing without backend
       const mockUsers = [
         { _id: "1", name: "Emmanuel Lim", email: "Emmanuel.Lim@alsafa.com" },
         { _id: "2", name: "Sam Carter", email: "Sam.Carter@alsafa.com" },
@@ -188,7 +186,7 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
       setFormData((prev) => ({
         ...prev,
         [name]: value as AssetCategory,
-        subCategory: "", // Reset subcategory when category changes
+        subCategory: "",
       }));
     } else if (name === "isAssigned") {
       setFormData((prev) => ({
@@ -215,13 +213,10 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
         depreciationRate: parseFloat(formData.depreciationRate),
       };
 
-      // Mock submission for testing without backend
       console.log("Asset Form Data:", submitData);
 
-      // Simulate API delay
       await new Promise((resolve) => setTimeout(resolve, 1000));
 
-      // Show success message with the data
       alert(
         `✅ Asset Form Submitted Successfully!\n\n` +
           `Mode: ${EDITMODE ? "Edit" : "Create"}\n` +

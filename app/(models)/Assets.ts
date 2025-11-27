@@ -182,7 +182,6 @@ const AssetSchema = new Schema<IAssetDocument>(
   }
 );
 
-// Auto-generate asset number
 AssetSchema.pre<IAssetDocument>("save", async function (next) {
   try {
     if (!this.assetNumber) {
@@ -196,7 +195,6 @@ AssetSchema.pre<IAssetDocument>("save", async function (next) {
   }
 });
 
-// Calculate current value based on depreciation
 AssetSchema.methods.calculateCurrentValue = function (
   this: IAssetDocument
 ): number {

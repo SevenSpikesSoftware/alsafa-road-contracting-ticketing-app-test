@@ -64,7 +64,6 @@ export const requireAuth = (handler: AuthenticatedHandler) => {
       );
     }
 
-    // Add user to request object
     (request as any).user = user;
     return handler(request as NextRequest & { user: IUser });
   };

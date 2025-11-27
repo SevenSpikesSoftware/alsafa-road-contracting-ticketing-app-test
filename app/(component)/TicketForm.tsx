@@ -46,7 +46,6 @@ const TicketForm: React.FC<TicketFormProps> = ({ ticket }) => {
       "Abha",
       "Other",
     ],
-    // ... add other countries
   };
 
   const getInitialFormData = (): TicketFormData => {
@@ -82,12 +81,11 @@ const TicketForm: React.FC<TicketFormProps> = ({ ticket }) => {
   const handleChange = (e: ChangeEvent): void => {
     const { name, value, type } = e.target;
 
-    // Reset location when country changes
     if (name === "country") {
       setFormData((prevState) => ({
         ...prevState,
         [name]: value,
-        location: "", // Reset location when country changes
+        location: "",
       }));
     } else if (name === "priority") {
       setFormData((prevState) => ({

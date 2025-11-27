@@ -13,7 +13,7 @@ interface IRequisitionDocument extends Document {
   office: string;
   justification: string;
   requiredDate: string;
-  [key: string]: any; // Allow additional fields
+  [key: string]: any;
 }
 
 interface IRequisitionModel extends Model<IRequisitionDocument> {}

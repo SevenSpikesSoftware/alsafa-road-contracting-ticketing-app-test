@@ -12,7 +12,6 @@ export const POST = requireAuth(
       const body = await req.json();
       const { formData }: { formData: TicketFormData } = body;
 
-      // Add user to the ticket data
       const ticketData = {
         ...formData,
         createdBy: (req as any).user._id,
