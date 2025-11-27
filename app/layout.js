@@ -1,8 +1,8 @@
-import "./globals.css";
 import { Inter } from "next/font/google";
-import ClientLayout from "./(component)/ClientLayout";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";
+import "./globals.css";
+import ClientLayout from "./(component)/ClientLayout";
 
 config.autoAddCss = false;
 const inter = Inter({ subsets: ["latin"] });
