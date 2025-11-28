@@ -83,7 +83,6 @@ UserSchema.methods.comparePassword = async function (
 };
 
 // Indexes
-UserSchema.index({ email: 1 });
 UserSchema.index({ role: 1, active: 1 });
 
 let User: IUserModel;
