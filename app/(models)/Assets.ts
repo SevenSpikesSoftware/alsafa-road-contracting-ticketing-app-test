@@ -209,7 +209,6 @@ AssetSchema.methods.calculateCurrentValue = function (
   return Math.max(0, this.assetPrice - depreciatedAmount);
 };
 
-// Indexes
 AssetSchema.index({ assetNumber: 1 });
 AssetSchema.index({ category: 1, subCategory: 1 });
 AssetSchema.index({ assetStatus: 1 });

@@ -213,31 +213,36 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
         depreciationRate: parseFloat(formData.depreciationRate),
       };
 
-      console.log("Asset Form Data:", submitData);
+      const url = EDITMODE ? `/api/assets/${asset._id}` : "/api/assets";
 
-      await new Promise((resolve) => setTimeout(resolve, 1000));
+      const method = EDITMODE ? "PUT" : "POST";
+
+      const response = await fetch(url, {
+        method,
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({ formData: submitData }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Failed to save asset");
+      }
 
       alert(
-        `✅ Asset Form Submitted Successfully!\n\n` +
-          `Mode: ${EDITMODE ? "Edit" : "Create"}\n` +
+        `✅ Asset ${EDITMODE ? "Updated" : "Created"} Successfully!\n\n` +
+          `Asset Number: ${data.asset?.assetNumber || "Generated"}\n` +
           `Category: ${submitData.category?.replace(/_/g, " ")}\n` +
           `Sub Category: ${submitData.subCategory?.replace(/_/g, " ")}\n` +
           `Requisition No: ${submitData.requisitionNo}\n` +
           `LPO: ${submitData.lpo}\n` +
-          `Asset Price: AED ${submitData.assetPrice?.toLocaleString()}\n` +
-          `Status: ${submitData.assetStatus?.replace(/_/g, " ")}\n` +
-          `Location: ${submitData.location}\n` +
-          `Department: ${submitData.department?.replace(/_/g, " ")}\n` +
-          `${
-            submitData.isAssigned
-              ? `Assigned to: ${
-                  users.find((u) => u._id === submitData.assignedTo)?.name ||
-                  "Unknown User"
-                }`
-              : "Not assigned"
-          }\n\n` +
-          `Note: This is a demo. No data was actually saved.`
+          `Asset Price: AED ${submitData.assetPrice?.toLocaleString()}`
       );
+      
+      router.push("/AssetPage");
     } catch (error: any) {
       console.error("Error saving asset:", error);
       alert("Error: " + (error?.message || "Unknown error occurred"));

@@ -82,7 +82,6 @@ UserSchema.methods.comparePassword = async function (
   return bcrypt.compare(candidatePassword, this.password);
 };
 
-// Indexes
 UserSchema.index({ role: 1, active: 1 });
 
 let User: IUserModel;

@@ -88,7 +88,6 @@ const TicketSchema = new Schema<ITicketDocument>(
   }
 );
 
-// Indexes
 TicketSchema.index({ createdBy: 1, active: 1 });
 TicketSchema.index({ assignedTo: 1, status: 1 });
 TicketSchema.index({ status: 1, priority: -1 });

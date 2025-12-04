@@ -42,7 +42,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
   const [statusFilter, setStatusFilter] = useState("all");
   const [priorityFilter, setPriorityFilter] = useState("all");
 
-  // Generate ticket number based on creation date and ID
   const generateTicketNumber = (ticket: ITicket): string => {
     const date = new Date(ticket.createdAt);
     const year = date.getFullYear();
@@ -52,7 +51,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
     return `TCK-${year}${month}${day}-${id}`;
   };
 
-  // Priority configuration
   const getPriorityConfig = (priority: number) => {
     const configs = {
       1: {
@@ -89,7 +87,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
     return configs[priority as keyof typeof configs] || configs[3];
   };
 
-  // Status configuration
   const getStatusConfig = (status: string) => {
     const configs = {
       "Not Started": {
@@ -111,7 +108,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
     return configs[status as keyof typeof configs] || configs["Not Started"];
   };
 
-  // Format date
   const formatDate = (date: string | Date): string => {
     const d = new Date(date);
     return d.toLocaleDateString("en-GB", {
@@ -121,7 +117,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
     });
   };
 
-  // Sort tickets
   const sortedTickets = [...tickets].sort((a, b) => {
     let aValue: any, bValue: any;
 
@@ -155,7 +150,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
     return 0;
   });
 
-  // Filter tickets
   const filteredTickets = sortedTickets.filter((ticket) => {
     const matchesSearch =
       ticket.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -172,7 +166,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
     return matchesSearch && matchesStatus && matchesPriority;
   });
 
-  // Handle sort
   const handleSort = (field: SortField) => {
     if (sortField === field) {
       setSortOrder(sortOrder === "asc" ? "desc" : "asc");
@@ -182,13 +175,11 @@ const TicketTable: React.FC<TicketTableProps> = ({
     }
   };
 
-  // Get sort icon
   const getSortIcon = (field: SortField) => {
     if (sortField !== field) return faSort;
     return sortOrder === "asc" ? faSortUp : faSortDown;
   };
 
-  // Permission checks
   const canEditTicket = (ticket: ITicket): boolean => {
     if (!user) return false;
     if (user.role === "admin" || user.role === "engineer") return true;
