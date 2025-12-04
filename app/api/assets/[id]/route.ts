@@ -5,11 +5,11 @@ import { requireAuth } from "../../../libs/authMiddleware";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ): Promise<NextResponse> {
   try {
     await connectMongoDB();
-    const { id } = params;
+    const { id } = await params;
 
     const asset = await Asset.findById(id).populate(
       "createdBy assignedTo assignedBy lastUpdatedBy",
@@ -33,18 +33,29 @@ export async function GET(
 export const PUT = requireAuth(
   async (
     req: NextRequest,
-    { params }: { params: { id: string } }
+    context: { params: Promise<{ id: string }> }
   ): Promise<NextResponse> => {
     try {
       await connectMongoDB();
-      const { id } = params;
+      const { id } = await context.params;
       const body = await req.json();
       const { formData } = body;
 
-      const updateData = {
+      const updateData: any = {
         ...formData,
         lastUpdatedBy: (req as any).user._id,
       };
+
+      if (
+        !formData.isAssigned ||
+        !formData.assignedTo ||
+        formData.assignedTo === "1"
+      ) {
+        updateData.assignedTo = null;
+        updateData.assignedBy = null;
+        updateData.assignedDate = null;
+        updateData.isAssigned = false;
+      }
 
       const asset = await Asset.findByIdAndUpdate(id, updateData, {
         new: true,
@@ -78,11 +89,11 @@ export const PUT = requireAuth(
 export const DELETE = requireAuth(
   async (
     req: NextRequest,
-    { params }: { params: { id: string } }
+    context: { params: Promise<{ id: string }> }
   ): Promise<NextResponse> => {
     try {
       await connectMongoDB();
-      const { id } = params;
+      const { id } = await context.params;
       const user = (req as any).user;
 
       if (user.role !== "admin") {

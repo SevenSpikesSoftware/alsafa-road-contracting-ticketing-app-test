@@ -19,11 +19,22 @@ export const POST = requireAuth(
         formData.assetNumber = `AST-${String(lastNumber + 1).padStart(6, "0")}`;
       }
 
-      const assetData = {
+      const assetData: any = {
         ...formData,
         createdBy: (req as any).user._id,
         lastUpdatedBy: (req as any).user._id,
       };
+
+      if (
+        !formData.isAssigned ||
+        !formData.assignedTo ||
+        formData.assignedTo === "1"
+      ) {
+        delete assetData.assignedTo;
+        delete assetData.assignedBy;
+        delete assetData.assignedDate;
+        assetData.isAssigned = false;
+      }
 
       const asset = await Asset.create(assetData);
 

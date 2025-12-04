@@ -49,12 +49,13 @@ export const authMiddleware = async (
   }
 };
 
-type AuthenticatedHandler = (
-  request: NextRequest & { user: IUser }
+type AuthenticatedHandler<T = any> = (
+  request: NextRequest & { user: IUser },
+  context: T
 ) => Promise<NextResponse>;
 
-export const requireAuth = (handler: AuthenticatedHandler) => {
-  return async (request: NextRequest): Promise<NextResponse> => {
+export const requireAuth = <T = any>(handler: AuthenticatedHandler<T>) => {
+  return async (request: NextRequest, context: T): Promise<NextResponse> => {
     const user = await authMiddleware(request);
 
     if (!user) {
@@ -65,15 +66,15 @@ export const requireAuth = (handler: AuthenticatedHandler) => {
     }
 
     (request as any).user = user;
-    return handler(request as NextRequest & { user: IUser });
+    return handler(request as NextRequest & { user: IUser }, context);
   };
 };
 
-export const requireRole = (
+export const requireRole = <T = any>(
   roles: string | string[],
-  handler: AuthenticatedHandler
+  handler: AuthenticatedHandler<T>
 ) => {
-  return async (request: NextRequest): Promise<NextResponse> => {
+  return async (request: NextRequest, context: T): Promise<NextResponse> => {
     const user = await authMiddleware(request);
 
     if (!user) {
@@ -92,6 +93,6 @@ export const requireRole = (
     }
 
     (request as any).user = user;
-    return handler(request as NextRequest & { user: IUser });
+    return handler(request as NextRequest & { user: IUser }, context);
   };
 };
