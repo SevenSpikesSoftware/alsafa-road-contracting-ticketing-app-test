@@ -19,10 +19,12 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <body className={inter.className}>
         <ClientLayout>{children}</ClientLayout>
+        {process.env.NODE_ENV === "production" && (
           <>
             <SpeedInsights />
             <Analytics />
           </>
+        )}
       </body>
     </html>
   );
