@@ -21,8 +21,8 @@ export default function RootLayout({ children }) {
         <ClientLayout>{children}</ClientLayout>
         {process.env.NODE_ENV === "production" && (
           <>
-            <SpeedInsights />
             <Analytics />
+            <SpeedInsights />
           </>
         )}
       </body>
