@@ -242,7 +242,7 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
           `Asset Price: AED ${submitData.assetPrice?.toLocaleString()}`
       );
       
-      router.push("/AssetPage");
+      router.push("/assets");
     } catch (error: any) {
       console.error("Error saving asset:", error);
       alert("Error: " + (error?.message || "Unknown error occurred"));

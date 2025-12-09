@@ -102,7 +102,7 @@ const Nav: React.FC = () => {
                   className="text-gray-700 hover:text-blue-600 px-3 py-2 rounded-md text-sm font-medium transition-colors flex items-center"
                 >
                   <FontAwesomeIcon icon={faTools} className="mr-2" />
-                  Assets (Demo)
+                  Assets
                 </Link>
                 {/*                 <Link
                   href="/requisitions"

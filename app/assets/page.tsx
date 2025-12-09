@@ -1,23 +1,49 @@
 "use client";
 
-import AssetForm from "../(component)/AssetForm";
+import React, { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import AssetTable from "../(component)/AssetTable";
+import { IAsset } from "../types";
 
-const AssetsTestPage = () => {
-  const { user, loading } = useAuth();
+const AssetsPage: React.FC = () => {
+  const [assets, setAssets] = useState<IAsset[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { user } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!user) {
       router.push("/login");
+      return;
     }
-  }, [user, loading, router]);
+    fetchAssets();
+  }, [user, router]);
+
+  const fetchAssets = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch("/api/assets", {
+        credentials: "include",
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch assets");
+      }
+
+      const data = await response.json();
+      setAssets(data.assets || []);
+    } catch (error) {
+      console.error("Error fetching assets:", error);
+      setAssets([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
+      <div className="flex justify-center items-center min-h-screen bg-gray-50">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
       </div>
     );
@@ -27,48 +53,13 @@ const AssetsTestPage = () => {
     return null;
   }
 
-  const mockNewAsset = { _id: "new" };
-
-  const mockEditAsset = {
-    _id: "64a7b8c9d1e2f3456789abcd",
-    category: "CONSTRUCTION_EQUIPMENT",
-    subCategory: "EXCAVATOR",
-    requisitionNo: "REQ-2024-001234",
-    lpo: "LPO-2024-001234",
-    assetStatus: "ACTIVE",
-    assetPrice: 125000,
-    comments: "Heavy duty excavator for road construction projects",
-    isAssigned: true,
-    assignedTo: { _id: "1", name: "John Doe" },
-    brand: "Caterpillar",
-    model: "320D2",
-    serialNumber: "CAT123456789",
-    purchaseDate: "2024-01-15",
-    warrantyExpiry: "2027-01-15",
-    location: "Main Construction Site",
-    department: "OPERATIONS",
-    depreciationRate: 15,
-    assetNumber: "AST-2024-000123",
-  };
-
-  const assetToTest = mockNewAsset;
-
   return (
-    <div>
-      {/* Header with instructions */}
-      <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
-        <div className="flex">
-          <div className="ml-3">
-            <p className="text-sm text-blue-700">
-              <strong>Asset Form Mockup Page</strong>
-            </p>
-          </div>
-        </div>
+    <div className="min-h-screen bg-gray-50 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <AssetTable assets={assets} onAssetUpdate={fetchAssets} />
       </div>
-
-      <AssetForm asset={assetToTest} />
     </div>
   );
 };
 
-export default AssetsTestPage;
+export default AssetsPage;
