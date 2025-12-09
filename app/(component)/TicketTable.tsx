@@ -218,7 +218,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
 
   return (
     <div className="bg-white shadow-sm rounded-lg border border-gray-200 overflow-hidden">
-      {/* Header with Filters */}
       <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex-1 max-w-lg">
@@ -264,7 +263,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
         </div>
       </div>
 
-      {/* Table */}
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
@@ -343,7 +341,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
                     key={ticket._id}
                     className="hover:bg-gray-50 transition-colors"
                   >
-                    {/* Ticket Number */}
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="w-1 h-12 bg-blue-500 rounded-full mr-3"></div>
@@ -356,7 +353,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Ticket Details */}
                     <td className="px-6 py-4">
                       <div className="max-w-xs">
                         <Link
@@ -392,7 +388,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Ticket Of (Creator) */}
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="flex items-center">
                         <div className="h-8 w-8 bg-gray-200 rounded-full flex items-center justify-center mr-3">
@@ -407,7 +402,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
                       </div>
                     </td>
 
-                    {/* Status */}
                     <td className="px-6 py-4 whitespace-nowrap">
                       <span
                         className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${statusConfig.bgColor} ${statusConfig.color}`}
@@ -416,7 +410,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
                       </span>
                     </td>
 
-                    {/* Actions */}
                     <td className="px-6 py-4 whitespace-nowrap text-center">
                       <div className="flex items-center justify-center space-x-2">
                         <Link
@@ -462,7 +455,6 @@ const TicketTable: React.FC<TicketTableProps> = ({
         </table>
       </div>
 
-      {/* Footer with Results Count */}
       {filteredTickets.length > 0 && (
         <div className="px-6 py-3 bg-gray-50 border-t border-gray-200">
           <div className="flex items-center justify-between">

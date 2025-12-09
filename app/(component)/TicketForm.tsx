@@ -190,7 +190,6 @@ const TicketForm: React.FC<TicketFormProps> = ({ ticket }) => {
           <option value="Other">Other</option>
         </select>
 
-        {/* Country and Location dropdowns */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label>Country</label>

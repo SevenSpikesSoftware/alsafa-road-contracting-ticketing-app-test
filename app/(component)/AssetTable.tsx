@@ -29,7 +29,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
   const [dateRange, setDateRange] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
 
-  // Filter assets
   const filteredAssets = assets.filter((asset) => {
     const matchesSearch =
       !searchTerm ||
@@ -61,7 +60,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
     );
   });
 
-  // Pagination
   const totalPages = Math.ceil(filteredAssets.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedAssets = filteredAssets.slice(
@@ -69,7 +67,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
     startIndex + itemsPerPage
   );
 
-  // Get unique values for filters
   const categories = [...new Set(assets.map((a) => a.category))];
   const subCategories = [
     ...new Set(
@@ -149,7 +146,7 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
 
   return (
     <div className="bg-white shadow-sm rounded-lg border border-gray-200">
-      {/* Header */}
+
       <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
@@ -170,7 +167,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
         </div>
       </div>
 
-      {/* Filters */}
       <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
         <div className="flex items-center gap-2 mb-3">
           <FontAwesomeIcon
@@ -181,7 +177,7 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-          {/* Shows per page */}
+
           <div>
             <label className="block text-xs text-gray-600 mb-1">
               Shows{" "}
@@ -202,7 +198,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
             </label>
           </div>
 
-          {/* Category Filter */}
           <div>
             <select
               value={categoryFilter}
@@ -222,7 +217,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
             </select>
           </div>
 
-          {/* Sub Category Filter */}
           <div>
             <select
               value={subCategoryFilter}
@@ -242,7 +236,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
             </select>
           </div>
 
-          {/* Office Filter */}
           <div>
             <select
               value={officeFilter}
@@ -261,7 +254,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
             </select>
           </div>
 
-          {/* Status Filter */}
           <div>
             <select
               value={statusFilter}
@@ -280,7 +272,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
             </select>
           </div>
 
-          {/* Employee Filter */}
           <div>
             <input
               type="text"
@@ -294,7 +285,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
             />
           </div>
 
-          {/* Date Range */}
           <div>
             <input
               type="text"
@@ -305,7 +295,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
             />
           </div>
 
-          {/* Reset Button */}
           <div>
             <button
               onClick={handleReset}
@@ -316,7 +305,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
           </div>
         </div>
 
-        {/* Search */}
         <div className="mt-3">
           <input
             type="text"
@@ -331,7 +319,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
         </div>
       </div>
 
-      {/* Table */}
       <div className="overflow-x-auto">
         <table className="min-w-full divide-y divide-gray-200">
           <thead className="bg-gray-50">
@@ -388,17 +375,14 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
                     <input type="checkbox" className="rounded" />
                   </td>
 
-                  {/* Asset Column (checkbox placeholder) */}
                   <td className="px-4 py-3 text-sm text-gray-500">
                     {startIndex + index + 1}
                   </td>
 
-                  {/* Sl No */}
                   <td className="px-4 py-3 text-sm font-medium text-gray-900">
                     {asset.assetNumber}
                   </td>
 
-                  {/* Requisition No */}
                   <td className="px-4 py-3">
                     <Link
                       href={`/assets/${asset._id}`}
@@ -408,12 +392,10 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
                     </Link>
                   </td>
 
-                  {/* LPO */}
                   <td className="px-4 py-3 text-sm text-gray-900">
                     {asset.lpo || "NA"}
                   </td>
 
-                  {/* Assigned To */}
                   <td className="px-4 py-3">
                     {asset.isAssigned && asset.assignedTo ? (
                       <div className="flex items-center text-sm">
@@ -432,12 +414,10 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
                     )}
                   </td>
 
-                  {/* Assigned Date */}
                   <td className="px-4 py-3 text-sm text-gray-600">
                     {formatDate(asset.assignedDate)}
                   </td>
 
-                  {/* Category - Sub Category */}
                   <td className="px-4 py-3">
                     <div className="text-sm text-gray-900">
                       {asset.category.replace(/_/g, " ")} -{" "}
@@ -445,17 +425,14 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
                     </div>
                   </td>
 
-                  {/* Price */}
                   <td className="px-4 py-3 text-right text-sm font-medium text-gray-900">
                     {formatPrice(asset.assetPrice)}
                   </td>
 
-                  {/* Status */}
                   <td className="px-4 py-3 text-center">
                     {getStatusBadge(asset.assetStatus)}
                   </td>
 
-                  {/* Actions */}
                   <td className="px-4 py-3 text-center">
                     <div className="flex items-center justify-center space-x-2">
                       <Link
@@ -474,7 +451,6 @@ const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
         </table>
       </div>
 
-      {/* Pagination */}
       <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
         <div className="flex items-center justify-between">
           <div className="text-sm text-gray-600">

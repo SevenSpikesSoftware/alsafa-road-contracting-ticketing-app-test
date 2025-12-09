@@ -133,7 +133,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ requisition }) => {
       </h2>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Basic Information */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -247,7 +246,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ requisition }) => {
           </div>
         </div>
 
-        {/* Items Section */}
         <div>
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold text-gray-800">Items</h3>
@@ -370,7 +368,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ requisition }) => {
           </div>
         </div>
 
-        {/* Justification */}
         <div>
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Justification *
@@ -387,7 +384,6 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ requisition }) => {
           />
         </div>
 
-        {/* Submit Button */}
         <div className="flex justify-end space-x-4">
           <button
             type="button"

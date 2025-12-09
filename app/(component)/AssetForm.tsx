@@ -271,7 +271,7 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
           </div>
 
           <form onSubmit={handleSubmit} className="p-6 space-y-6">
-            {/* Basic Information */}
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -379,7 +379,6 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
               </div>
             </div>
 
-            {/* Additional Details */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -421,7 +420,6 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
               </div>
             </div>
 
-            {/* Dates and Location */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -466,7 +464,6 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
               </div>
             </div>
 
-            {/* Location and Department */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -503,7 +500,6 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
               </div>
             </div>
 
-            {/* Comments */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
                 Comments
@@ -522,7 +518,6 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
               </p>
             </div>
 
-            {/* Asset Assignment */}
             <div className="border-t border-gray-200 pt-6">
               <div className="flex items-center space-x-3 mb-4">
                 <input
@@ -559,7 +554,6 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
               )}
             </div>
 
-            {/* Submit Buttons */}
             <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
               <button
                 type="button"

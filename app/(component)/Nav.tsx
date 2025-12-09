@@ -66,7 +66,6 @@ const Nav: React.FC = () => {
     <nav className="bg-white border-b border-gray-200 shadow-sm">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
-          {/* Logo and Main Navigation */}
           <div className="flex items-center">
             <div className="flex-shrink-0 flex items-center">
               <div className="bg-blue-600 text-white p-2 rounded-lg mr-3">
@@ -80,7 +79,6 @@ const Nav: React.FC = () => {
               </div>
             </div>
 
-            {/* Main Navigation */}
             {isAuthenticated && (
               <div className="hidden md:ml-10 md:flex md:space-x-8">
                 <Link
@@ -122,17 +120,14 @@ const Nav: React.FC = () => {
             )}
           </div>
 
-          {/* Right side - User menu */}
           <div className="flex items-center space-x-4">
             {isAuthenticated ? (
               <>
-                {/* Notifications */}
                 <button className="text-gray-400 hover:text-gray-600 p-2 rounded-full hover:bg-gray-100 transition-colors">
                   <FontAwesomeIcon icon={faBell} />
                   <span className="sr-only">Notifications</span>
                 </button>
 
-                {/* User Menu */}
                 <div className="relative">
                   <button
                     onClick={() => setShowUserMenu(!showUserMenu)}
@@ -156,7 +151,6 @@ const Nav: React.FC = () => {
                     </div>
                   </button>
 
-                  {/* Dropdown Menu */}
                   {showUserMenu && (
                     <div className="origin-top-right absolute right-0 mt-2 w-64 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-50">
                       <div className="py-1">

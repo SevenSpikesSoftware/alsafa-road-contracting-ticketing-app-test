@@ -47,7 +47,6 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
 
   return (
     <div className="bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow duration-200 border border-gray-200 overflow-hidden">
-      {/* Header */}
       <div className="p-4 border-b border-gray-100">
         <div className="flex items-start justify-between">
           <div className="flex-1 min-w-0">
@@ -81,7 +80,6 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
         </div>
       </div>
 
-      {/* Content */}
       <div className="p-4">
         <Link href={`/TicketPage/${ticket._id}`} className="block">
           <p className="text-gray-700 text-sm line-clamp-3 mb-4">
@@ -89,7 +87,6 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
           </p>
         </Link>
 
-        {/* Progress */}
         <div className="mb-4">
           <div className="flex justify-between text-sm text-gray-600 mb-1">
             <span>Progress</span>
@@ -98,13 +95,11 @@ const TicketCard: React.FC<TicketCardProps> = ({ ticket }) => {
           <ProgressDisplayPage progress={ticket.progress} />
         </div>
 
-        {/* Status */}
         <div className="flex justify-between items-center">
           <StatusDisplayPage status={ticket.status} />
         </div>
       </div>
 
-      {/* Footer */}
       <div className="px-4 py-3 bg-gray-50 border-t border-gray-100">
         <div className="flex items-center justify-between text-xs text-gray-500">
           <div className="flex items-center space-x-4">
