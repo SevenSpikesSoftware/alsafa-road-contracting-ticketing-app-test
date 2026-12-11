@@ -89,6 +89,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           ...data.user,
           id: data.user.id || data.user._id,
         });
+        // Open the IT Bot sidebar once after a successful login.
+        sessionStorage.setItem("itbot:open-after-login", "1");
         router.push("/");
         return { success: true };
       } else {

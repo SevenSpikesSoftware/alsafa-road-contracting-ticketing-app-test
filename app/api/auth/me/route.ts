@@ -1,33 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
-import { authMiddleware } from "../../../libs/authMiddleware";
+import { NextResponse } from "next/server";
+import { getAuthContext } from "../../../libs/authMiddleware";
+import { serverError } from "../../../libs/apiErrors";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   try {
-    const user = await authMiddleware(req);
+    const auth = await getAuthContext();
 
-    if (!user) {
+    if (!auth) {
       return NextResponse.json(
         { message: "Not authenticated" },
         { status: 401 }
       );
     }
 
-    return NextResponse.json(
-      {
-        user: {
-          id: user._id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-        },
-      },
-      { status: 200 }
-    );
+    return NextResponse.json({ user: auth.user }, { status: 200 });
   } catch (error) {
-    console.error("Auth check error:", error);
-    return NextResponse.json(
-      { message: "Internal server error" },
-      { status: 500 }
-    );
+    return serverError(error, "Auth check failed");
   }
 }

@@ -157,20 +157,13 @@ const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
 
   const fetchUsers = async () => {
     try {
-      const mockUsers = [
-        { _id: "1", name: "Emmanuel Lim", email: "Emmanuel.Lim@alsafa.com" },
-        { _id: "2", name: "Sam Carter", email: "Sam.Carter@alsafa.com" },
-        { _id: "3", name: "Engineer", email: "engineer@alsafa.com" },
-        { _id: "4", name: "User", email: "user@alsafa.com" },
-      ];
-
-      setUsers(mockUsers);
+      const response = await fetch("/api/users", { credentials: "include" });
+      if (!response.ok) throw new Error("Failed to load users");
+      const data = await response.json();
+      setUsers(data.users || []);
     } catch (error) {
       console.error("Error fetching users:", error);
-      setUsers([
-        { _id: "1", name: "John Doe", email: "john@alsafa.com" },
-        { _id: "2", name: "Jane Smith", email: "jane@alsafa.com" },
-      ]);
+      setUsers([]);
     }
   };
 

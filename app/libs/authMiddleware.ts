@@ -1,98 +1,41 @@
-import jwt from "jsonwebtoken";
-import { NextRequest, NextResponse } from "next/server";
-import User from "../(models)/User";
-import connectMongoDB from "./mongodb";
+import { NextResponse } from "next/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { createClient } from "./supabase/server";
+import { toUser } from "./mappers";
 import { IUser } from "../types";
 
-interface JWTPayload {
-  userId: string;
-  email: string;
-  role: string;
-  name: string;
+export interface AuthContext {
+  supabase: SupabaseClient;
+  user: IUser;
 }
 
-export const authMiddleware = async (
-  request: NextRequest
-): Promise<IUser | null> => {
-  try {
-    const token = request.cookies.get("token")?.value;
+/**
+ * Returns the signed-in user's profile and a Supabase client acting as them,
+ * or null when nobody is signed in or the account is deactivated.
+ */
+export async function getAuthContext(): Promise<AuthContext | null> {
+  const supabase = await createClient();
 
-    if (!token) {
-      return null;
-    }
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET || "your-secret-key"
-    ) as JWTPayload;
+  if (!authUser) return null;
 
-    await connectMongoDB();
-    const user = await User.findById(decoded.userId).select("-password");
+  const { data: profile, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", authUser.id)
+    .single();
 
-    if (!user || !user.active) {
-      return null;
-    }
+  if (error || !profile || !profile.active) return null;
 
-    return {
-      _id: (user._id as any).toString(),
-      name: user.name,
-      email: user.email,
-      role: user.role,
-      department: user.department,
-      active: user.active,
-      createdAt: (user as any).createdAt,
-      updatedAt: (user as any).updatedAt,
-    };
-  } catch (error) {
-    console.error("Auth middleware error:", error);
-    return null;
-  }
-};
+  return { supabase, user: toUser(profile) };
+}
 
-type AuthenticatedHandler<T = any> = (
-  request: NextRequest & { user: IUser },
-  context: T
-) => Promise<NextResponse>;
-
-export const requireAuth = <T = any>(handler: AuthenticatedHandler<T>) => {
-  return async (request: NextRequest, context: T): Promise<NextResponse> => {
-    const user = await authMiddleware(request);
-
-    if (!user) {
-      return NextResponse.json(
-        { message: "Authentication required" },
-        { status: 401 }
-      );
-    }
-
-    (request as any).user = user;
-    return handler(request as NextRequest & { user: IUser }, context);
-  };
-};
-
-export const requireRole = <T = any>(
-  roles: string | string[],
-  handler: AuthenticatedHandler<T>
-) => {
-  return async (request: NextRequest, context: T): Promise<NextResponse> => {
-    const user = await authMiddleware(request);
-
-    if (!user) {
-      return NextResponse.json(
-        { message: "Authentication required" },
-        { status: 401 }
-      );
-    }
-
-    const userRoles = Array.isArray(roles) ? roles : [roles];
-    if (!userRoles.includes(user.role)) {
-      return NextResponse.json(
-        { message: "Insufficient permissions" },
-        { status: 403 }
-      );
-    }
-
-    (request as any).user = user;
-    return handler(request as NextRequest & { user: IUser }, context);
-  };
-};
+export function unauthorized() {
+  return NextResponse.json(
+    { message: "Authentication required" },
+    { status: 401 }
+  );
+}

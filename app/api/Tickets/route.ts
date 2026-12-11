@@ -1,80 +1,52 @@
 import { NextRequest, NextResponse } from "next/server";
-import Ticket from "../../(models)/Ticket";
-import connectMongoDB from "../../libs/mongodb";
-import { requireAuth, authMiddleware } from "../../libs/authMiddleware";
-import { TicketResponse, TicketFormData } from "../../types";
+import { getAuthContext, unauthorized } from "../../libs/authMiddleware";
+import { TICKET_SELECT, ticketInput, toTicket } from "../../libs/mappers";
+import { dbError, serverError } from "../../libs/apiErrors";
 
-export const POST = requireAuth(
-  async (req: NextRequest): Promise<NextResponse<TicketResponse>> => {
-    try {
-      await connectMongoDB();
-
-      const body = await req.json();
-      const { formData }: { formData: TicketFormData } = body;
-
-      const ticketData = {
-        ...formData,
-        createdBy: (req as any).user._id,
-      };
-
-      const ticket = await Ticket.create(ticketData);
-
-      return NextResponse.json(
-        { message: "Ticket Created", ticket: ticket as any },
-        { status: 201 }
-      );
-    } catch (error: any) {
-      console.error("Database connection error:", error);
-      return NextResponse.json(
-        { message: "Error", error: error.message },
-        { status: 500 }
-      );
-    }
-  }
-);
-
-export async function GET(
-  req: NextRequest
-): Promise<NextResponse<TicketResponse>> {
+// Row-level security decides which tickets come back:
+// admins and engineers see all, users see their own.
+export async function GET() {
   try {
-    await connectMongoDB();
-    const user = await authMiddleware(req);
+    const auth = await getAuthContext();
+    if (!auth) return unauthorized();
 
-    if (!user) {
-      return NextResponse.json(
-        { message: "Authentication required" },
-        { status: 401 }
-      );
-    }
+    const { data, error } = await auth.supabase
+      .from("tickets")
+      .select(TICKET_SELECT)
+      .eq("active", true)
+      .order("created_at", { ascending: false });
 
-    let tickets;
-
-    if (user.role === "admin") {
-      tickets = await Ticket.find({ active: true })
-        .populate("createdBy assignedTo", "name email")
-        .sort({ createdAt: -1 });
-    } else if (user.role === "engineer") {
-      tickets = await Ticket.find({ active: true })
-        .populate("createdBy", "name")
-        .sort({ createdAt: -1 });
-    } else {
-      tickets = await Ticket.find({
-        createdBy: user._id,
-        active: true,
-      })
-        .populate("createdBy assignedTo", "name email")
-        .sort({ createdAt: -1 });
-    }
+    if (error) return dbError(error, "Error fetching tickets");
 
     return NextResponse.json(
-      { message: "Tickets fetched successfully", tickets: tickets as any },
+      { message: "Tickets fetched successfully", tickets: data.map(toTicket) },
       { status: 200 }
     );
-  } catch (error: any) {
-    console.error("Database connection error:", error);
+  } catch (error) {
+    return serverError(error, "Error fetching tickets");
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const auth = await getAuthContext();
+    if (!auth) return unauthorized();
+
+    const { formData } = await req.json();
+
+    const { data, error } = await auth.supabase
+      .from("tickets")
+      .insert({ ...ticketInput(formData ?? {}), created_by: auth.user._id })
+      .select(TICKET_SELECT)
+      .single();
+
+    if (error) return dbError(error, "Error creating ticket");
+
     return NextResponse.json(
-      { message: "Error", error: error.message },
-      { status: 500 }
+      { message: "Ticket Created", ticket: toTicket(data) },
+      { status: 201 }
     );
+  } catch (error) {
+    return serverError(error, "Error creating ticket");
   }
 }

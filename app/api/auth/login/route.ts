@@ -1,17 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
-import jwt from "jsonwebtoken";
-import User from "../../../(models)/User";
-import connectMongoDB from "../../../libs/mongodb";
-import { AuthResponse } from "../../../types";
+import { createClient } from "../../../libs/supabase/server";
+import { toUser } from "../../../libs/mappers";
+import { serverError } from "../../../libs/apiErrors";
 
-export async function POST(
-  req: NextRequest
-): Promise<NextResponse<AuthResponse>> {
+export async function POST(req: NextRequest) {
   try {
-    await connectMongoDB();
-
-    const body = await req.json();
-    const { email, password }: { email: string; password: string } = body;
+    const { email, password }: { email?: string; password?: string } =
+      await req.json();
 
     if (!email || !password) {
       return NextResponse.json(
@@ -20,63 +15,40 @@ export async function POST(
       );
     }
 
-    const user = await User.findOne({ email, active: true });
-    if (!user) {
-      return NextResponse.json(
-        { message: "Invalid credentials" },
-        { status: 401 }
-      );
-    }
+    const supabase = await createClient();
 
-    const isValidPassword = await user.comparePassword(password);
-    if (!isValidPassword) {
-      return NextResponse.json(
-        { message: "Invalid credentials" },
-        { status: 401 }
-      );
-    }
-
-    const token = jwt.sign(
-      {
-        userId: user._id,
-        email: user.email,
-        role: user.role,
-        name: user.name,
-      },
-      process.env.JWT_SECRET || "your-secret-key",
-      { expiresIn: "7d" }
-    );
-
-    const response = NextResponse.json(
-      {
-        message: "Login successful",
-        user: {
-          _id: user._id?.toString() || "",
-          name: user.name,
-          email: user.email,
-          role: user.role,
-          department: user.department,
-          active: user.active,
-          createdAt: (user as any).createdAt,
-          updatedAt: (user as any).updatedAt,
-        },
-      },
-      { status: 200 }
-    );
-
-    response.cookies.set("token", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    // Sets the Supabase session cookies on success.
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: email.trim().toLowerCase(),
+      password,
     });
 
-    return response;
-  } catch (error: any) {
-    console.error("Login error:", error);
+    if (error || !data.user) {
+      return NextResponse.json(
+        { message: "Invalid credentials" },
+        { status: 401 }
+      );
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("*")
+      .eq("id", data.user.id)
+      .single();
+
+    if (!profile || !profile.active) {
+      await supabase.auth.signOut();
+      return NextResponse.json(
+        { message: "Your account has been deactivated. Contact an administrator." },
+        { status: 403 }
+      );
+    }
+
     return NextResponse.json(
-      { message: "Internal server error", error: error.message },
-      { status: 500 }
+      { message: "Login successful", user: toUser(profile) },
+      { status: 200 }
     );
+  } catch (error) {
+    return serverError(error, "Login failed");
   }
 }

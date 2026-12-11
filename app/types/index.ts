@@ -1,7 +1,6 @@
-import { Types } from "mongoose";
-
 export interface IUser {
   _id: string;
+  id?: string;
   name: string;
   email: string;
   password?: string;
@@ -224,11 +223,6 @@ export interface AuthContextType {
 
 export interface NextApiRequestWithUser extends Request {
   user: IUser;
-}
-
-export interface MongooseConnection {
-  conn: any;
-  promise: Promise<any> | null;
 }
 
 export type FormEvent = React.FormEvent<HTMLFormElement>;

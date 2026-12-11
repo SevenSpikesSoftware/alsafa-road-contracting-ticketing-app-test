@@ -1,131 +1,92 @@
 import { NextRequest, NextResponse } from "next/server";
-import Asset from "../../../(models)/Assets";
-import connectMongoDB from "../../../libs/mongodb";
-import { requireAuth } from "../../../libs/authMiddleware";
+import { getAuthContext, unauthorized } from "../../../libs/authMiddleware";
+import { ASSET_SELECT, assetInput, toAsset } from "../../../libs/mappers";
+import { dbError, serverError } from "../../../libs/apiErrors";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-): Promise<NextResponse> {
+type Params = { params: Promise<{ id: string }> };
+
+export async function GET(_req: NextRequest, { params }: Params) {
   try {
-    await connectMongoDB();
+    const auth = await getAuthContext();
+    if (!auth) return unauthorized();
+
     const { id } = await params;
 
-    const asset = await Asset.findById(id).populate(
-      "createdBy assignedTo assignedBy lastUpdatedBy",
-      "name email"
-    );
+    const { data, error } = await auth.supabase
+      .from("assets")
+      .select(ASSET_SELECT)
+      .eq("id", id)
+      .single();
 
-    if (!asset) {
-      return NextResponse.json({ message: "Asset not found" }, { status: 404 });
-    }
+    if (error) return dbError(error, "Error fetching asset");
 
-    return NextResponse.json({ asset }, { status: 200 });
-  } catch (error: any) {
-    console.error("Error fetching asset:", error);
-    return NextResponse.json(
-      { message: "Error fetching asset", error: error.message },
-      { status: 500 }
-    );
+    return NextResponse.json({ asset: toAsset(data) }, { status: 200 });
+  } catch (error) {
+    return serverError(error, "Error fetching asset");
   }
 }
 
-export const PUT = requireAuth(
-  async (
-    req: NextRequest,
-    context: { params: Promise<{ id: string }> }
-  ): Promise<NextResponse> => {
-    try {
-      await connectMongoDB();
-      const { id } = await context.params;
-      const body = await req.json();
-      const { formData } = body;
+// Admins update any asset; engineers update their department's (RLS).
+export async function PUT(req: NextRequest, { params }: Params) {
+  try {
+    const auth = await getAuthContext();
+    if (!auth) return unauthorized();
 
-      const updateData: any = {
-        ...formData,
-        lastUpdatedBy: (req as any).user._id,
-      };
+    const { id } = await params;
+    const { formData } = await req.json();
+    const changes = assetInput(formData ?? {});
 
-      if (
-        !formData.isAssigned ||
-        !formData.assignedTo ||
-        formData.assignedTo === "1"
-      ) {
-        updateData.assignedTo = null;
-        updateData.assignedBy = null;
-        updateData.assignedDate = null;
-        updateData.isAssigned = false;
-      }
+    if (Object.keys(changes).length === 0) {
+      return NextResponse.json({ message: "Nothing to update" }, { status: 400 });
+    }
 
-      const asset = await Asset.findByIdAndUpdate(id, updateData, {
-        new: true,
-        runValidators: true,
-      }).populate(
-        "createdBy assignedTo assignedBy lastUpdatedBy",
-        "name email"
-      );
+    const { data, error } = await auth.supabase
+      .from("assets")
+      .update(changes)
+      .eq("id", id)
+      .select(ASSET_SELECT)
+      .single();
 
-      if (!asset) {
-        return NextResponse.json(
-          { message: "Asset not found" },
-          { status: 404 }
-        );
-      }
+    if (error) return dbError(error, "Error updating asset");
 
+    return NextResponse.json(
+      { message: "Asset Updated Successfully", asset: toAsset(data) },
+      { status: 200 }
+    );
+  } catch (error) {
+    return serverError(error, "Error updating asset");
+  }
+}
+
+// Soft delete (active = false), admins only.
+export async function DELETE(_req: NextRequest, { params }: Params) {
+  try {
+    const auth = await getAuthContext();
+    if (!auth) return unauthorized();
+
+    if (auth.user.role !== "admin") {
       return NextResponse.json(
-        { message: "Asset Updated Successfully", asset },
-        { status: 200 }
-      );
-    } catch (error: any) {
-      console.error("Error updating asset:", error);
-      return NextResponse.json(
-        { message: "Error updating asset", error: error.message },
-        { status: 500 }
+        { message: "Unauthorized. Only admins can delete assets." },
+        { status: 403 }
       );
     }
+
+    const { id } = await params;
+
+    const { error } = await auth.supabase
+      .from("assets")
+      .update({ active: false })
+      .eq("id", id)
+      .select("id")
+      .single();
+
+    if (error) return dbError(error, "Error deleting asset");
+
+    return NextResponse.json(
+      { message: "Asset Deleted Successfully" },
+      { status: 200 }
+    );
+  } catch (error) {
+    return serverError(error, "Error deleting asset");
   }
-);
-
-export const DELETE = requireAuth(
-  async (
-    req: NextRequest,
-    context: { params: Promise<{ id: string }> }
-  ): Promise<NextResponse> => {
-    try {
-      await connectMongoDB();
-      const { id } = await context.params;
-      const user = (req as any).user;
-
-      if (user.role !== "admin") {
-        return NextResponse.json(
-          { message: "Unauthorized. Only admins can delete assets." },
-          { status: 403 }
-        );
-      }
-
-      const asset = await Asset.findByIdAndUpdate(
-        id,
-        { active: false, lastUpdatedBy: user._id },
-        { new: true }
-      );
-
-      if (!asset) {
-        return NextResponse.json(
-          { message: "Asset not found" },
-          { status: 404 }
-        );
-      }
-
-      return NextResponse.json(
-        { message: "Asset Deleted Successfully" },
-        { status: 200 }
-      );
-    } catch (error: any) {
-      console.error("Error deleting asset:", error);
-      return NextResponse.json(
-        { message: "Error deleting asset", error: error.message },
-        { status: 500 }
-      );
-    }
-  }
-);
+}

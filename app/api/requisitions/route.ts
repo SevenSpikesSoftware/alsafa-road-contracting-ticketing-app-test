@@ -1,77 +1,73 @@
-import Requisition from "../../(models)/Requisition";
-import { NextResponse, NextRequest } from "next/server";
-import connectMongoDB from "../../libs/mongodb";
-import { requireAuth, authMiddleware } from "../../libs/authMiddleware";
+import { NextRequest, NextResponse } from "next/server";
+import { getAuthContext, unauthorized } from "../../libs/authMiddleware";
+import {
+  REQUISITION_SELECT,
+  requisitionInput,
+  requisitionItemsInput,
+  toRequisition,
+} from "../../libs/mappers";
+import { dbError, serverError } from "../../libs/apiErrors";
 
-export const POST = requireAuth(async (req) => {
+// Row-level security: admins see all, engineers their department's,
+// users their own.
+export async function GET() {
   try {
-    await connectMongoDB();
+    const auth = await getAuthContext();
+    if (!auth) return unauthorized();
+
+    const { data, error } = await auth.supabase
+      .from("requisitions")
+      .select(REQUISITION_SELECT)
+      .eq("active", true)
+      .order("created_at", { ascending: false });
+
+    if (error) return dbError(error, "Error fetching requisitions");
+
+    return NextResponse.json(
+      { requisitions: data.map(toRequisition) },
+      { status: 200 }
+    );
+  } catch (error) {
+    return serverError(error, "Error fetching requisitions");
+  }
+}
+
+/**
+ * Creates the requisition and its items in one transaction (see the
+ * create_requisition database function). The requester, staff name, email
+ * and department come from the signed-in user's profile, and the
+ * requisition number and total are worked out by the database.
+ */
+export async function POST(req: NextRequest) {
+  try {
+    const auth = await getAuthContext();
+    if (!auth) return unauthorized();
+
     const body = await req.json();
-    const requisitionData = body;
 
-    requisitionData.requestedBy = req.user._id;
-    requisitionData.staffName = req.user.name;
-    requisitionData.emailId = req.user.email;
-    requisitionData.department = req.user.department || "ADMINISTRATION";
+    const { data: id, error } = await auth.supabase.rpc("create_requisition", {
+      p_requisition: requisitionInput(body ?? {}),
+      p_items: requisitionItemsInput(body?.items),
+    });
 
-    const requisition = await Requisition.create(requisitionData);
+    if (error) return dbError(error, "Error creating requisition");
+
+    const { data, error: fetchError } = await auth.supabase
+      .from("requisitions")
+      .select(REQUISITION_SELECT)
+      .eq("id", id)
+      .single();
+
+    if (fetchError) return dbError(fetchError, "Error creating requisition");
 
     return NextResponse.json(
       {
         message: "Requisition Created Successfully",
-        requisition: requisition,
+        requisition: toRequisition(data),
       },
       { status: 201 }
     );
-  } catch (error: any) {
-    console.error("Error creating requisition:", error);
-    return NextResponse.json(
-      { message: "Error creating requisition", error: error.message },
-      { status: 500 }
-    );
-  }
-});
-
-export async function GET(req: NextRequest) {
-  try {
-    await connectMongoDB();
-    const user = await authMiddleware(req);
-
-    if (!user) {
-      return NextResponse.json(
-        { message: "Authentication required" },
-        { status: 401 }
-      );
-    }
-
-    let requisitions;
-
-    if (user.role === "admin") {
-      requisitions = await Requisition.find({ active: true })
-        .populate("requestedBy", "name email")
-        .sort({ createdAt: -1 });
-    } else if (user.role === "engineer") {
-      requisitions = await Requisition.find({
-        department: user.department,
-        active: true,
-      })
-        .populate("requestedBy", "name email")
-        .sort({ createdAt: -1 });
-    } else {
-      requisitions = await Requisition.find({
-        requestedBy: user._id,
-        active: true,
-      })
-        .populate("requestedBy", "name email")
-        .sort({ createdAt: -1 });
-    }
-
-    return NextResponse.json({ requisitions }, { status: 200 });
-  } catch (error: any) {
-    console.error("Error fetching requisitions:", error);
-    return NextResponse.json(
-      { message: "Error fetching requisitions", error: error.message },
-      { status: 500 }
-    );
+  } catch (error) {
+    return serverError(error, "Error creating requisition");
   }
 }

@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
-import connectMongoDB from "../../libs/mongodb";
+import { createClient } from "../../libs/supabase/server";
 
+// Health check: confirms the app can reach Supabase.
 export async function GET() {
   try {
-    console.log("Attempting to connect to MongoDB...");
-    await connectMongoDB();
-    console.log("MongoDB connection successful!");
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("profiles")
+      .select("id", { count: "exact", head: true });
+
+    if (error) throw error;
 
     return NextResponse.json(
       {
@@ -19,8 +23,8 @@ export async function GET() {
     return NextResponse.json(
       {
         message: "Database connection failed",
-        error: error.message,
-        code: error.code,
+        error: error?.message,
+        code: error?.code,
         timestamp: new Date().toISOString(),
       },
       { status: 500 }

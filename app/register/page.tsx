@@ -8,7 +8,6 @@ const RegisterPage = () => {
     name: "",
     email: "",
     password: "",
-    role: "user",
   });
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -27,9 +26,7 @@ const RegisterPage = () => {
     setMessage("");
 
     try {
-      const baseUrl =
-        process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-      const res = await fetch(`${baseUrl}/api/auth/register`, {
+      const res = await fetch(`/api/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -41,7 +38,7 @@ const RegisterPage = () => {
 
       if (res.ok) {
         setMessage("User registered successfully! You can now login.");
-        setFormData({ name: "", email: "", password: "", role: "user" });
+        setFormData({ name: "", email: "", password: "" });
         setTimeout(() => {
           router.push("/login");
         }, 2000);
@@ -121,22 +118,10 @@ const RegisterPage = () => {
             />
           </div>
 
-          <div>
-            <label htmlFor="role" className="block text-sm font-medium mb-1">
-              Role
-            </label>
-            <select
-              id="role"
-              name="role"
-              value={formData.role}
-              onChange={handleChange}
-              className="w-full p-3 border rounded focus:outline-none focus:ring-2 focus:ring-blue-accent bg-default-text text-default-text"
-            >
-              <option value="user">User</option>
-              <option value="engineer">Engineer</option>
-              <option value="admin">Admin</option>
-            </select>
-          </div>
+          <p className="text-sm text-gray-500">
+            New accounts start with the User role. An administrator can give
+            you Engineer or Admin access.
+          </p>
 
           <button
             type="submit"

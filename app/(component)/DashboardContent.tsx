@@ -29,9 +29,7 @@ const DashboardContent: React.FC = () => {
 
   const fetchTickets = async () => {
     try {
-      const baseUrl =
-        process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
-      const res = await fetch(`${baseUrl}/api/Tickets`, {
+      const res = await fetch(`/api/Tickets`, {
         cache: "no-store",
         credentials: "include",
       });
