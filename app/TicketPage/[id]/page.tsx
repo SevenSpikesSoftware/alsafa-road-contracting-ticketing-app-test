@@ -1,87 +1,61 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { useAuth } from "../../contexts/AuthContext";
+import React, { use, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useAuth } from "../../contexts/AuthContext";
 import TicketForm from "../../(component)/TicketForm";
+import { ErrorPanel, PageLoader } from "../../(component)/ui";
 
-const TicketPage = ({ params }: { params: any }) => {
+const TicketPage = ({ params }: { params: Promise<{ id: string }> }) => {
+  const { id } = use(params);
   const { user, loading } = useAuth();
   const router = useRouter();
-  const [ticket, setTicket] = useState<any>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [ticket, setTicket] = useState<any>(id === "new" ? { _id: "new" } : null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!loading && !user) {
-      router.push("/login");
-    }
+    if (!loading && !user) router.push("/login");
   }, [user, loading, router]);
 
   useEffect(() => {
-    const fetchTicket = async () => {
-      if (!user) return;
-
-      const resolvedParams = await params;
-      const { id } = resolvedParams;
-      const EDITMODE = id === "new" ? false : true;
-
-      if (EDITMODE) {
-        try {
-          const res = await fetch(`/api/Tickets/${id}`, {
-            credentials: "include",
-            cache: "no-store",
-          });
-
-          if (!res.ok) {
-            throw new Error(`Failed to get ticket! status: ${res.status}`);
-          }
-
-          const response = await res.json();
-          setTicket(response?.foundTicket || {});
-        } catch (error: any) {
-          console.error("Error fetching ticket:", error);
-          setError(error.message);
-          setTicket(null);
+    if (!user || id === "new") return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/Tickets/${id}`, { credentials: "include", cache: "no-store" });
+        if (res.status === 404 || res.status === 400) {
+          throw new Error("This ticket does not exist, or it is not shared with you.");
         }
-      } else {
-        setTicket({
-          _id: "new",
-        });
+        if (!res.ok) throw new Error("The ticket could not load. Check your connection and try again.");
+        const data = await res.json();
+        if (!cancelled) setTicket(data.foundTicket);
+      } catch (err: any) {
+        if (!cancelled) setError(err.message);
       }
-      setIsLoading(false);
+    })();
+    return () => {
+      cancelled = true;
     };
+  }, [user, id]);
 
-    fetchTicket();
-  }, [user, params]);
-
-  if (loading || isLoading) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-blue-500"></div>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return null;
-  }
+  if (loading || !user) return <PageLoader />;
 
   if (error) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div className="text-red-500">Error loading ticket: {error}</div>
-      </div>
+      <ErrorPanel
+        title="Ticket not found"
+        body={error}
+        action={
+          <Link href="/" className="btn">
+            Back to tickets
+          </Link>
+        }
+      />
     );
   }
 
-  if (!ticket) {
-    return (
-      <div className="flex justify-center items-center min-h-screen">
-        <div>Loading ticket...</div>
-      </div>
-    );
-  }
+  if (!ticket) return <PageLoader label="Loading ticket" />;
 
   return <TicketForm ticket={ticket} />;
 };

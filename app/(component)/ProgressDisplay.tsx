@@ -1,18 +1,21 @@
 import React from "react";
 
-interface ProgressDisplayProps {
-  progress: number;
-}
-
-const ProgressDisplayPage: React.FC<ProgressDisplayProps> = ({ progress }) => {
+const ProgressDisplay: React.FC<{ progress: number }> = ({ progress }) => {
+  const value = Math.min(100, Math.max(0, progress || 0));
   return (
-    <div className="w-full bg-gray-200 rounded-full h-2.5">
+    <div
+      className="h-1.5 w-full overflow-hidden rounded-full bg-gray-100"
+      role="progressbar"
+      aria-valuenow={value}
+      aria-valuemin={0}
+      aria-valuemax={100}
+    >
       <div
-        className="bg-blue-600 h-2.5 rounded-full"
-        style={{ width: `${progress}%` }}
-      ></div>
+        className={`h-full rounded-full ${value === 100 ? "bg-green-600" : "bg-blue-600"}`}
+        style={{ width: `${value}%` }}
+      />
     </div>
   );
 };
 
-export default ProgressDisplayPage;
+export default ProgressDisplay;

@@ -2,75 +2,141 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ---------------------------------------------------------------------------
+   Base
+   Colours are the app's existing ones (blue-600 primary on the gray scale).
+   Type is Archivo; page titles use its wider cut, like road signage.
+   --------------------------------------------------------------------------- */
 @layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
-    @apply bg-gray-50 text-gray-900;
+    @apply bg-gray-50 text-gray-900 antialiased;
+    font-feature-settings: "tnum" 0;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    @apply font-bold text-gray-900;
+    @apply font-semibold text-gray-900;
+    letter-spacing: -0.01em;
   }
 
   h1 {
-    @apply text-4xl;
+    @apply text-2xl sm:text-3xl;
   }
-
   h2 {
-    @apply text-3xl;
+    @apply text-xl sm:text-2xl;
   }
-
   h3 {
-    @apply text-2xl;
+    @apply text-lg;
   }
-
   h4 {
-    @apply text-xl;
+    @apply text-base;
   }
 
   p {
     @apply text-sm text-gray-700;
   }
 
-  form {
-    @apply bg-white rounded-xl p-6 shadow-sm border border-gray-200;
-  }
-
   label {
-    @apply mt-4 block text-sm font-medium text-gray-700;
+    @apply block text-sm font-medium text-gray-800;
   }
 
-  input,
+  /* 16px on phones so iOS does not zoom into fields; 44px tall for thumbs. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
   select,
   textarea {
-    @apply mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white text-gray-900;
+    @apply mt-1.5 block w-full rounded-lg border border-gray-300 bg-white px-3.5 text-base text-gray-900 placeholder:text-gray-400 transition-colors sm:text-sm;
+    @apply focus:border-blue-600 focus:outline-none focus:ring-4 focus:ring-blue-600/15;
+    @apply disabled:cursor-not-allowed disabled:bg-gray-50 disabled:text-gray-500;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select {
+    @apply h-11;
+  }
+  textarea {
+    @apply py-2.5 leading-relaxed;
   }
 
+  input[type="checkbox"],
   input[type="radio"] {
-    @apply w-auto mr-2;
+    @apply h-4 w-4 accent-blue-600;
+  }
+
+  input[type="range"] {
+    @apply w-full accent-blue-600;
+  }
+
+  :focus-visible {
+    @apply outline-none;
+  }
+  a:focus-visible,
+  button:focus-visible,
+  summary:focus-visible {
+    @apply rounded-lg ring-4 ring-blue-600/25;
   }
 }
 
 @layer components {
+  /* Page frame and type */
+  .page {
+    @apply mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6 sm:pt-10 lg:px-8;
+  }
+  .page-narrow {
+    @apply mx-auto w-full max-w-2xl px-4 pb-24 pt-6 sm:px-6 sm:pt-10;
+  }
+  .display {
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+    @apply font-semibold leading-tight text-gray-900;
+  }
+  .hint {
+    @apply mt-1.5 text-sm text-gray-500;
+  }
+
+  /* Surfaces: one radius, one border, no stacked shadows */
+  .surface {
+    @apply rounded-2xl border border-gray-200 bg-white;
+  }
+  .section-title {
+    @apply text-base font-semibold text-gray-900;
+  }
+
+  /* Buttons: one primary, one secondary, a quiet one and a danger one */
+  .btn,
+  .btn-secondary,
+  .btn-ghost,
+  .btn-danger {
+    @apply inline-flex h-11 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-[background-color,border-color,color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
   .btn {
-    @apply inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors cursor-pointer;
+    @apply bg-blue-600 text-white hover:bg-blue-700;
   }
-
   .btn-secondary {
-    @apply inline-flex items-center justify-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors cursor-pointer;
+    @apply border border-gray-300 bg-white text-gray-800 hover:border-gray-400 hover:bg-gray-50;
+  }
+  .btn-ghost {
+    @apply text-gray-700 hover:bg-gray-100 hover:text-gray-900;
+  }
+  .btn-danger {
+    @apply border border-red-200 bg-white text-red-700 hover:border-red-300 hover:bg-red-50;
   }
 
-  .card {
-    @apply bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden;
+  /* Pills used for status, priority and tabs */
+  .pill {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium;
   }
 
-  .line-clamp-3 {
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+  .alert-error {
+    @apply rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800;
+  }
+  .alert-success {
+    @apply rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800;
   }
 }
 
@@ -78,19 +144,36 @@
   .text-balance {
     text-wrap: balance;
   }
-
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
   .line-clamp-2 {
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-
   .line-clamp-3 {
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
   }
 }
 
@@ -185,4 +268,11 @@
 @media (prefers-reduced-motion: reduce) {
   .itbot-dot { animation: none; }
   .app-shell { transition: none; }
+}
+
+/* On phones, lift the chat launcher above a form's sticky Save bar. */
+@media (max-width: 639px) {
+  html:has(.action-bar) .itbot-launcher {
+    bottom: 5.25rem;
+  }
 }

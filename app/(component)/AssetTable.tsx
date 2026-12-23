@@ -1,512 +1,250 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { IAsset } from "../types";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faEdit,
-  faEye,
-  faPlus,
-  faMapMarkerAlt,
-  faFilter,
-  faCalendar,
-} from "@fortawesome/free-solid-svg-icons";
+import { EmptyState } from "./ui";
+import { formatMoney, humanize, personName } from "../libs/format";
 
-interface AssetTableProps {
-  assets: IAsset[];
-  onAssetUpdate?: () => void;
+// Colours are the ones the asset table already used.
+export const ASSET_STATUS: Record<string, { label: string; className: string }> = {
+  ACTIVE: { label: "In use", className: "bg-green-50 text-green-700" },
+  INACTIVE: { label: "Not in use", className: "bg-gray-100 text-gray-700" },
+  UNDER_MAINTENANCE: { label: "In maintenance", className: "bg-yellow-50 text-yellow-800" },
+  DISPOSED: { label: "Disposed", className: "bg-red-50 text-red-700" },
+  LOST: { label: "Lost", className: "bg-red-50 text-red-700" },
+  DAMAGED: { label: "Damaged", className: "bg-orange-50 text-orange-700" },
+  ON_LOAN: { label: "On loan", className: "bg-blue-50 text-blue-700" },
+  RETIRED: { label: "Retired", className: "bg-gray-100 text-gray-700" },
+};
+
+export function AssetStatusBadge({ status }: { status: string }) {
+  const s = ASSET_STATUS[status] ?? { label: humanize(status), className: "bg-gray-100 text-gray-700" };
+  return <span className={`pill ${s.className}`}>{s.label}</span>;
 }
 
-const AssetTable: React.FC<AssetTableProps> = ({ assets, onAssetUpdate }) => {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
-  const [categoryFilter, setCategoryFilter] = useState("");
-  const [subCategoryFilter, setSubCategoryFilter] = useState("");
-  const [officeFilter, setOfficeFilter] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
-  const [employeeFilter, setEmployeeFilter] = useState("");
-  const [dateRange, setDateRange] = useState("");
-  const [searchTerm, setSearchTerm] = useState("");
+/** What people call the thing: "Dell Latitude 5440", else its kind. */
+export function assetName(a: Pick<IAsset, "brand" | "assetModel" | "subCategory" | "category">) {
+  // The register often repeats the brand in the model ("LENOVO MONITOR 27 inch").
+  const repeats = a.brand && a.assetModel?.toLowerCase().startsWith(a.brand.toLowerCase());
+  const named = repeats ? a.assetModel! : [a.brand, a.assetModel].filter(Boolean).join(" ");
+  return named || humanize(a.subCategory || a.category);
+}
 
-  const filteredAssets = assets.filter((asset) => {
-    const matchesSearch =
-      !searchTerm ||
-      asset.assetNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      asset.requisitionNo?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      asset.serialNumber?.toLowerCase().includes(searchTerm.toLowerCase());
+const PAGE_SIZE = 12;
+const COLS = "lg:grid-cols-[minmax(0,1fr)_170px_170px_130px_120px_16px]";
 
-    const matchesCategory =
-      !categoryFilter || asset.category === categoryFilter;
-    const matchesSubCategory =
-      !subCategoryFilter || asset.subCategory === subCategoryFilter;
-    const matchesOffice =
-      !officeFilter || asset.location?.includes(officeFilter);
-    const matchesStatus = !statusFilter || asset.assetStatus === statusFilter;
-    const matchesEmployee =
-      !employeeFilter ||
-      (typeof asset.assignedTo === "object" &&
-        asset.assignedTo?.name
-          ?.toLowerCase()
-          .includes(employeeFilter.toLowerCase()));
+const AssetTable: React.FC<{ assets: IAsset[] }> = ({ assets }) => {
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
 
-    return (
-      matchesSearch &&
-      matchesCategory &&
-      matchesSubCategory &&
-      matchesOffice &&
-      matchesStatus &&
-      matchesEmployee
-    );
-  });
+  const categories = useMemo(() => [...new Set(assets.map((a) => a.category))].sort(), [assets]);
+  const statuses = useMemo(() => [...new Set(assets.map((a) => a.assetStatus))], [assets]);
 
-  const totalPages = Math.ceil(filteredAssets.length / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const paginatedAssets = filteredAssets.slice(
-    startIndex,
-    startIndex + itemsPerPage
-  );
-
-  const categories = [...new Set(assets.map((a) => a.category))];
-  const subCategories = [
-    ...new Set(
-      assets
-        .filter((a) => !categoryFilter || a.category === categoryFilter)
-        .map((a) => a.subCategory)
-    ),
-  ];
-  const offices = [...new Set(assets.map((a) => a.location))];
-  const statuses = [...new Set(assets.map((a) => a.assetStatus))];
-
-  const handleReset = () => {
-    setCategoryFilter("");
-    setSubCategoryFilter("");
-    setOfficeFilter("");
-    setStatusFilter("");
-    setEmployeeFilter("");
-    setDateRange("");
-    setSearchTerm("");
-    setCurrentPage(1);
-  };
-
-  const formatDate = (date: Date | string | undefined): string => {
-    if (!date) return "-";
-    const d = new Date(date);
-    return d.toLocaleDateString("en-GB", {
-      day: "2-digit",
-      month: "2-digit",
-      year: "numeric",
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return assets.filter((a) => {
+      if (category && a.category !== category) return false;
+      if (status && a.assetStatus !== status) return false;
+      if (!q) return true;
+      return [
+        a.assetNumber,
+        a.assetTag,
+        a.secondaryAssetTag,
+        a.serialNumber,
+        a.imei,
+        a.holderName,
+        a.holderEmployeeCode,
+        a.brand,
+        a.assetModel,
+        a.requisitionNo,
+        a.lpo,
+        a.location,
+        humanize(a.subCategory),
+        personName(a.assignedTo),
+      ]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q));
     });
-  };
+  }, [assets, query, category, status]);
 
-  const formatPrice = (price: number): string => {
-    return `${price.toFixed(2)} AED`;
-  };
+  useEffect(() => setPage(1), [query, category, status]);
 
-  const getStatusBadge = (status: string) => {
-    const statusMap: Record<
-      string,
-      { color: string; bg: string; label: string }
-    > = {
-      ACTIVE: { color: "text-green-800", bg: "bg-green-100", label: "Active" },
-      INACTIVE: {
-        color: "text-gray-800",
-        bg: "bg-gray-100",
-        label: "Inactive",
-      },
-      UNDER_MAINTENANCE: {
-        color: "text-yellow-800",
-        bg: "bg-yellow-100",
-        label: "Maintenance",
-      },
-      DISPOSED: { color: "text-red-800", bg: "bg-red-100", label: "Disposed" },
-      LOST: { color: "text-red-800", bg: "bg-red-100", label: "Lost" },
-      DAMAGED: {
-        color: "text-orange-800",
-        bg: "bg-orange-100",
-        label: "Damaged",
-      },
-      ON_LOAN: { color: "text-blue-800", bg: "bg-blue-100", label: "On Loan" },
-      RETIRED: {
-        color: "text-gray-800",
-        bg: "bg-gray-100",
-        label: "Retired",
-      },
-    };
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const start = (page - 1) * PAGE_SIZE;
+  const rows = filtered.slice(start, start + PAGE_SIZE);
+  const hasFilter = !!(query || category || status);
 
-    const config = statusMap[status] || statusMap.ACTIVE;
-    return (
-      <span
-        className={`inline-flex px-2 py-1 rounded-full text-xs font-medium ${config.bg} ${config.color}`}
-      >
-        {config.label}
-      </span>
-    );
+  const clear = () => {
+    setQuery("");
+    setCategory("");
+    setStatus("");
   };
 
   return (
-    <div className="bg-white shadow-sm rounded-lg border border-gray-200">
-
-      <div className="px-6 py-4 border-b border-gray-200 bg-gray-50">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-bold text-gray-900">Asset Inventory</h2>
-            <p className="text-sm text-gray-600 mt-1">
-              Showing {startIndex + 1} to{" "}
-              {Math.min(startIndex + itemsPerPage, filteredAssets.length)} of{" "}
-              {filteredAssets.length} entries
-            </p>
-          </div>
-          <Link
-            href="/assets/new"
-            className="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-          >
-            <FontAwesomeIcon icon={faPlus} className="mr-2" />
-            ADD ASSET
-          </Link>
-        </div>
-      </div>
-
-      <div className="px-6 py-4 bg-gray-50 border-b border-gray-200">
-        <div className="flex items-center gap-2 mb-3">
-          <FontAwesomeIcon
-            icon={faFilter}
-            className="text-gray-500 text-sm"
-          />
-          <span className="text-sm font-medium text-gray-700">Filters</span>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-
-          <div>
-            <label className="block text-xs text-gray-600 mb-1">
-              Shows{" "}
-              <select
-                value={itemsPerPage}
-                onChange={(e) => {
-                  setItemsPerPage(Number(e.target.value));
-                  setCurrentPage(1);
-                }}
-                className="inline-block w-16 px-2 py-1 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-              >
-                <option value={10}>10</option>
-                <option value={25}>25</option>
-                <option value={50}>50</option>
-                <option value={100}>100</option>
-              </select>{" "}
-              Rows
-            </label>
-          </div>
-
-          <div>
-            <select
-              value={categoryFilter}
-              onChange={(e) => {
-                setCategoryFilter(e.target.value);
-                setSubCategoryFilter("");
-                setCurrentPage(1);
-              }}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">--Select Category--</option>
-              {categories.map((cat) => (
-                <option key={cat} value={cat}>
-                  {cat.replace(/_/g, " ")}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <select
-              value={subCategoryFilter}
-              onChange={(e) => {
-                setSubCategoryFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              disabled={!categoryFilter}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 disabled:bg-gray-100"
-            >
-              <option value="">--Select Sub Category--</option>
-              {subCategories.map((subCat) => (
-                <option key={subCat} value={subCat}>
-                  {subCat?.replace(/_/g, " ")}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <select
-              value={officeFilter}
-              onChange={(e) => {
-                setOfficeFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">--Select Office--</option>
-              {offices.map((office) => (
-                <option key={office} value={office}>
-                  {office}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">--Select Status--</option>
-              {statuses.map((status) => (
-                <option key={status} value={status}>
-                  {status.replace(/_/g, " ")}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <input
-              type="text"
-              value={employeeFilter}
-              onChange={(e) => {
-                setEmployeeFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              placeholder="--Select Employee--"
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <div>
-            <input
-              type="text"
-              value={dateRange}
-              onChange={(e) => setDateRange(e.target.value)}
-              placeholder="Start and End Date"
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <div>
-            <button
-              onClick={handleReset}
-              className="w-full px-4 py-2 bg-gray-800 text-white text-sm rounded hover:bg-gray-900 transition-colors"
-            >
-              Reset
-            </button>
-          </div>
-        </div>
-
-        <div className="mt-3">
+    <section aria-label="Assets">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <label className="relative flex-1 sm:max-w-sm">
+          <span className="sr-only">Search assets</span>
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 mt-[3px] h-4 w-4 -translate-y-1/2 text-gray-400" aria-hidden />
           <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => {
-              setSearchTerm(e.target.value);
-              setCurrentPage(1);
-            }}
-            placeholder="Search Asset"
-            className="w-full md:w-80 px-4 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search name, serial, person or site"
+            className="!pl-10"
           />
+        </label>
+        <div className="grid grid-cols-2 gap-2 sm:flex">
+          <label className="sm:w-52">
+            <span className="sr-only">Category</span>
+            <select value={category} onChange={(e) => setCategory(e.target.value)}>
+              <option value="">All categories</option>
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {humanize(c)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="sm:w-44">
+            <span className="sr-only">Status</span>
+            <select value={status} onChange={(e) => setStatus(e.target.value)}>
+              <option value="">Any status</option>
+              {statuses.map((s) => (
+                <option key={s} value={s}>
+                  {ASSET_STATUS[s]?.label ?? humanize(s)}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
+        {hasFilter && (
+          <button type="button" onClick={clear} className="btn-ghost mt-1.5 sm:self-auto">
+            Clear
+          </button>
+        )}
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-4 py-3 text-left">
-                <input type="checkbox" className="rounded" />
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
-                Asset
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
-                Sl No.
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
-                Requisition No.
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
-                LPO
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
-                Assigned To
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
-                Assigned Date
-              </th>
-              <th className="px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase">
-                Category - Sub Category
-              </th>
-              <th className="px-4 py-3 text-right text-xs font-semibold text-gray-600 uppercase">
-                Price
-              </th>
-              <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">
-                Status
-              </th>
-              <th className="px-4 py-3 text-center text-xs font-semibold text-gray-600 uppercase">
-                Action
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {paginatedAssets.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={11}
-                  className="px-6 py-12 text-center text-gray-500"
-                >
-                  No assets found matching your criteria.
-                </td>
-              </tr>
-            ) : (
-              paginatedAssets.map((asset, index) => (
-                <tr key={asset._id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3">
-                    <input type="checkbox" className="rounded" />
-                  </td>
+      <div className="surface mt-4 overflow-hidden">
+        <div className={`hidden border-b border-gray-100 px-5 py-3 text-xs font-medium text-gray-500 lg:grid lg:gap-6 ${COLS}`}>
+          <span>Asset</span>
+          <span>With</span>
+          <span>Site</span>
+          <span className="text-right">Value today</span>
+          <span>Status</span>
+          <span />
+        </div>
 
-                  <td className="px-4 py-3 text-sm text-gray-500">
-                    {startIndex + index + 1}
-                  </td>
-
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">
-                    {asset.assetNumber}
-                  </td>
-
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/assets/${asset._id}`}
-                      className="text-sm text-blue-600 hover:text-blue-800 hover:underline"
-                    >
-                      {asset.requisitionNo}
-                    </Link>
-                  </td>
-
-                  <td className="px-4 py-3 text-sm text-gray-900">
-                    {asset.lpo || "NA"}
-                  </td>
-
-                  <td className="px-4 py-3">
-                    {asset.isAssigned && asset.assignedTo ? (
-                      <div className="flex items-center text-sm">
-                        <FontAwesomeIcon
-                          icon={faMapMarkerAlt}
-                          className="text-red-500 mr-2 text-xs"
-                        />
-                        <span className="text-gray-900">
-                          {typeof asset.assignedTo === "object"
-                            ? asset.assignedTo.name
-                            : "Assigned"}
-                        </span>
-                      </div>
-                    ) : (
-                      <span className="text-sm text-gray-400">-</span>
-                    )}
-                  </td>
-
-                  <td className="px-4 py-3 text-sm text-gray-600">
-                    {formatDate(asset.assignedDate)}
-                  </td>
-
-                  <td className="px-4 py-3">
-                    <div className="text-sm text-gray-900">
-                      {asset.category.replace(/_/g, " ")} -{" "}
-                      {asset.subCategory?.replace(/_/g, " ")}
-                    </div>
-                  </td>
-
-                  <td className="px-4 py-3 text-right text-sm font-medium text-gray-900">
-                    {formatPrice(asset.assetPrice)}
-                  </td>
-
-                  <td className="px-4 py-3 text-center">
-                    {getStatusBadge(asset.assetStatus)}
-                  </td>
-
-                  <td className="px-4 py-3 text-center">
-                    <div className="flex items-center justify-center space-x-2">
-                      <Link
-                        href={`/assets/${asset._id}`}
-                        className="text-blue-600 hover:text-blue-800 p-2 rounded hover:bg-blue-50"
-                        title="View Asset"
-                      >
-                        <FontAwesomeIcon icon={faEye} className="text-sm" />
-                      </Link>
-                    </div>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="px-6 py-4 border-t border-gray-200 bg-gray-50">
-        <div className="flex items-center justify-between">
-          <div className="text-sm text-gray-600">
-            Showing {startIndex + 1} to{" "}
-            {Math.min(startIndex + itemsPerPage, filteredAssets.length)} of{" "}
-            {filteredAssets.length} entries
-          </div>
-          <div className="flex items-center space-x-1">
-            <button
-              onClick={() => setCurrentPage(Math.max(1, currentPage - 1))}
-              disabled={currentPage === 1}
-              className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              «
-            </button>
-
-            {[...Array(Math.min(5, totalPages))].map((_, i) => {
-              let pageNum;
-              if (totalPages <= 5) {
-                pageNum = i + 1;
-              } else if (currentPage <= 3) {
-                pageNum = i + 1;
-              } else if (currentPage >= totalPages - 2) {
-                pageNum = totalPages - 4 + i;
-              } else {
-                pageNum = currentPage - 2 + i;
-              }
-
-              return (
-                <button
-                  key={i}
-                  onClick={() => setCurrentPage(pageNum)}
-                  className={`px-3 py-1 border rounded ${
-                    currentPage === pageNum
-                      ? "bg-blue-600 text-white border-blue-600"
-                      : "border-gray-300 hover:bg-gray-100"
-                  }`}
-                >
-                  {pageNum}
+        {rows.length === 0 ? (
+          hasFilter ? (
+            <EmptyState
+              icon={<Search className="h-5 w-5" />}
+              title="No assets match"
+              body="Try another word or a different category."
+              action={
+                <button type="button" onClick={clear} className="btn-secondary">
+                  Clear filters
                 </button>
+              }
+            />
+          ) : (
+            <EmptyState
+              title="No assets yet"
+              body="Assets assigned to you, or registered by your department, show up here."
+            />
+          )
+        ) : (
+          <ul className="divide-y divide-gray-100">
+            {rows.map((a) => {
+              const holder = a.holderName || (a.assignedTo ? personName(a.assignedTo, "Assigned") : "");
+              return (
+                <li key={a._id}>
+                  <Link
+                    href={`/assets/${a._id}`}
+                    className={`group block px-4 py-4 transition-colors hover:bg-gray-50 sm:px-5 lg:grid lg:items-center lg:gap-6 ${COLS}`}
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-[15px] font-medium text-gray-900 group-hover:text-blue-700">
+                        {assetName(a)}
+                      </p>
+                      <p className="mt-0.5 truncate text-sm text-gray-500">
+                        <span className="tabular">{a.assetTag || a.assetNumber}</span>
+                        <span className="px-1.5 text-gray-300">/</span>
+                        {humanize(a.subCategory || a.category)}
+                      </p>
+                    </div>
+
+                    {/* Phones: who and where on one line, then value and status */}
+                    <div className="mt-2 lg:hidden">
+                      <p className="truncate text-sm text-gray-700">
+                        {holder || "In store"}
+                        {a.location && <span className="text-gray-500">, {a.location}</span>}
+                      </p>
+                      <div className="mt-2 flex items-center justify-between gap-3">
+                        <span className="tabular text-sm text-gray-700">{formatMoney(a.currentValue)}</span>
+                        <AssetStatusBadge status={a.assetStatus} />
+                      </div>
+                    </div>
+
+                    <div className="hidden lg:contents">
+                      <span className="truncate text-sm text-gray-700">
+                        {holder || <span className="text-gray-400">In store</span>}
+                      </span>
+                      <span className="truncate text-sm text-gray-700">{a.location}</span>
+                      <span className="tabular text-right text-sm text-gray-700">{formatMoney(a.currentValue)}</span>
+                      <span>
+                        <AssetStatusBadge status={a.assetStatus} />
+                      </span>
+                      <ChevronRight
+                        className="hidden h-4 w-4 text-gray-300 transition-transform group-hover:translate-x-0.5 group-hover:text-gray-500 lg:block"
+                        aria-hidden
+                      />
+                    </div>
+                  </Link>
+                </li>
               );
             })}
-
-            <button
-              onClick={() =>
-                setCurrentPage(Math.min(totalPages, currentPage + 1))
-              }
-              disabled={currentPage === totalPages}
-              className="px-3 py-1 border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              »
-            </button>
-          </div>
-        </div>
+          </ul>
+        )}
       </div>
-    </div>
+
+      {filtered.length > 0 && (
+        <div className="mt-3 flex items-center justify-between gap-4">
+          <p className="tabular text-sm text-gray-500">
+            {start + 1}–{Math.min(start + PAGE_SIZE, filtered.length)} of {filtered.length}
+          </p>
+          {pages > 1 && (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                disabled={page === 1}
+                className="btn-ghost w-11 px-0"
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden />
+                <span className="sr-only">Previous page</span>
+              </button>
+              <span className="tabular px-2 text-sm text-gray-600">
+                Page {page} of {pages}
+              </span>
+              <button
+                type="button"
+                onClick={() => setPage((p) => Math.min(pages, p + 1))}
+                disabled={page === pages}
+                className="btn-ghost w-11 px-0"
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden />
+                <span className="sr-only">Next page</span>
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
   );
 };
 

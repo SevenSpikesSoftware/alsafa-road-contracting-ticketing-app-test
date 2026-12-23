@@ -242,8 +242,8 @@ export function createChatTools(supabase: SupabaseClient, userId: string) {
         let query = supabase
           .from("assets")
           .select(
-            `id, asset_number, category, sub_category, brand, asset_model, asset_status,
-             location, department, asset_price, warranty_expiry,
+            `id, asset_number, asset_tag, category, sub_category, brand, asset_model, asset_status,
+             serial_number, holder_name, location, department, asset_price, warranty_expiry,
              assignee:profiles!assets_assigned_to_fkey(name)`,
             { count: "exact" }
           )
@@ -260,14 +260,16 @@ export function createChatTools(supabase: SupabaseClient, userId: string) {
           totalMatching: count ?? data.length,
           assets: data.map((a) => ({
             assetNumber: a.asset_number,
+            assetTag: a.asset_tag,
+            serialNumber: a.serial_number,
             link: `/assets/${a.id}`,
             item: [a.brand, a.asset_model].filter(Boolean).join(" ") || a.sub_category || a.category,
             category: a.category,
             status: a.asset_status,
             location: a.location,
             department: a.department,
-            assignedTo: nameOf(a.assignee) ?? "Unassigned",
-            priceAED: Number(a.asset_price),
+            assignedTo: a.holder_name ?? nameOf(a.assignee) ?? "Unassigned",
+            priceAED: a.asset_price == null ? null : Number(a.asset_price),
             warrantyExpiry: a.warranty_expiry,
           })),
         };

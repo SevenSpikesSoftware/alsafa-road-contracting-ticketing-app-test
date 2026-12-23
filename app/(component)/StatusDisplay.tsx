@@ -1,34 +1,24 @@
 import React from "react";
 
-interface StatusDisplayProps {
-  status: string;
+// Colours are the ones the ticket table already used.
+const STATUS: Record<string, { label: string; className: string; dot: string }> = {
+  "Not Started": { label: "Not started", className: "bg-gray-100 text-gray-700", dot: "bg-gray-400" },
+  "In Progress": { label: "In progress", className: "bg-blue-50 text-blue-700", dot: "bg-blue-600" },
+  Completed: { label: "Completed", className: "bg-green-50 text-green-700", dot: "bg-green-600" },
+};
+
+export function statusLabel(status: string) {
+  return STATUS[status]?.label ?? status;
 }
 
-const StatusDisplayPage: React.FC<StatusDisplayProps> = ({ status }) => {
-  const getColor = (status: string) => {
-    let color = "bg-slate-700";
-    switch (status.toLowerCase()) {
-      case "completed":
-        color = "bg-green-500";
-        return color;
-      case "in progress":
-        color = "bg-yellow-500";
-        return color;
-      case "not started":
-        color = "bg-red-500";
-        return color;
-    }
-    return color;
-  };
+const StatusDisplay: React.FC<{ status: string }> = ({ status }) => {
+  const s = STATUS[status] ?? STATUS["Not Started"];
   return (
-    <span
-      className={`inline-block rounded-full px-2 py-1 text-xs font-semibold text-gray-700 ${getColor(
-        status
-      )}`}
-    >
-      {status}
+    <span className={`pill ${s.className}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} aria-hidden />
+      {s.label}
     </span>
   );
 };
 
-export default StatusDisplayPage;
+export default StatusDisplay;

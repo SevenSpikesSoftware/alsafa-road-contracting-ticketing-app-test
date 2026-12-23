@@ -79,7 +79,9 @@
       "enabled": true,
       // Specifies an ordered list of seed files to load during db reset.
       // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": ["./seed.sql"]
+      // seed.sql: demo users, tickets, requisitions. Then the IT register:
+      // staff directory, then devices, then licences, so each can link to the last.
+      "sql_paths": ["./seed.sql", "./seeds/employees.sql", "./seeds/it_assets.sql", "./seeds/software_licenses.sql"]
     },
 
     "network_restrictions": {

@@ -1,161 +1,134 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEye, faEyeSlash, faTicket } from "@fortawesome/free-solid-svg-icons";
+import AuthShell, { Mark } from "./AuthShell";
+
+const DEMO = [
+  { role: "Administrator", email: "Emmanuel.Lim@alsafa.com" },
+  { role: "Engineer", email: "engineer@alsafa.com" },
+  { role: "Staff member", email: "user@alsafa.com" },
+];
 
 const LoginForm: React.FC = () => {
-  const [email, setEmail] = useState<string>("");
-  const [password, setPassword] = useState<string>("");
-  const [error, setError] = useState<string>("");
-  const [loading, setLoading] = useState<boolean>(false);
-  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
     setError("");
-
     const result = await login(email, password);
-
-    if (!result.success) {
-      setError(result.message || "Login failed");
-    }
-
+    if (!result.success) setError(result.message || "That email and password did not match.");
     setLoading(false);
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-md w-full space-y-8">
-        <div className="text-center">
-          <div className="flex justify-center">
-            <div className="bg-blue-600 text-white p-4 rounded-full">
-              <FontAwesomeIcon icon={faTicket} className="text-2xl" />
-            </div>
-          </div>
-          <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
-            Welcome Back
-          </h2>
-          <p className="mt-2 text-sm text-gray-600">
-            Al Safa Road Contracting Ticketing System
+    <AuthShell>
+      <Mark className="lg:hidden" />
+      <h1 className="display mt-6 text-3xl lg:mt-0">Sign in</h1>
+      <p className="mt-2 text-base text-gray-600">Use your Al Safa work email.</p>
+
+      <form className="mt-8 space-y-5" onSubmit={handleSubmit} noValidate={false}>
+        {error && (
+          <p className="alert-error" role="alert">
+            {error}
           </p>
+        )}
+
+        <div>
+          <label htmlFor="email">Email</label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="name@alsafa.com"
+          />
         </div>
 
-        <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md">
-              <div className="flex">
-                <div className="ml-3">
-                  <p className="text-sm">{error}</p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-4">
-            <div>
-              <label
-                htmlFor="email"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Email Address
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="mt-1 appearance-none relative block w-full px-3 py-3 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                placeholder="Enter your email"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-gray-700"
-              >
-                Password
-              </label>
-              <div className="mt-1 relative">
-                <input
-                  id="password"
-                  name="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="appearance-none relative block w-full px-3 py-3 pr-10 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:z-10 sm:text-sm"
-                  placeholder="Enter your password"
-                />
-                <button
-                  type="button"
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  <FontAwesomeIcon
-                    icon={showPassword ? faEyeSlash : faEye}
-                    className="h-4 w-4 text-gray-400 hover:text-gray-600"
-                  />
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div>
+        <div>
+          <label htmlFor="password">Password</label>
+          <div className="relative">
+            <input
+              id="password"
+              name="password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="!pr-12"
+            />
             <button
-              type="submit"
-              disabled={loading}
-              className="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              type="button"
+              onClick={() => setShowPassword((s) => !s)}
+              className="absolute bottom-0 right-0 flex h-11 w-11 items-center justify-center text-gray-400 hover:text-gray-700"
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
             >
-              {loading ? (
-                <div className="flex items-center">
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
-                  Signing in...
-                </div>
-              ) : (
-                "Sign In"
-              )}
+              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
           </div>
+        </div>
 
-          <div className="mt-6">
-            <div className="bg-gray-50 rounded-lg p-4">
-              <h3 className="text-sm font-medium text-gray-900 mb-3">
-                Demo Accounts:
-              </h3>
-              <div className="space-y-2 text-xs text-gray-600">
-                <div className="space-y-1">
-                  <div className="flex justify-between">
-                    <span className="font-medium">Admin 1:</span>
-                    <span>Emmanuel.Lim@alsafa.com / password123</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="font-medium">Admin 2:</span>
-                    <span>Sam.Carter@alsafa.com / password123</span>
-                  </div>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-medium">Engineer:</span>
-                  <span>engineer@alsafa.com / password123</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="font-medium">User:</span>
-                  <span>user@alsafa.com / password123</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </form>
-      </div>
-    </div>
+        <button type="submit" disabled={loading} className="btn h-12 w-full text-base">
+          {loading ? (
+            <>
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
+              Signing in...
+            </>
+          ) : (
+            "Sign in"
+          )}
+        </button>
+      </form>
+
+      <p className="mt-6 text-sm text-gray-600">
+        New here?{" "}
+        <Link href="/register" className="font-medium text-blue-700 hover:underline">
+          Create an account
+        </Link>
+      </p>
+
+      <details className="group mt-10 border-t border-gray-100 pt-6">
+        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-gray-700 marker:hidden">
+          Try a demo account
+          <span className="text-gray-400 transition-transform group-open:rotate-45" aria-hidden>
+            +
+          </span>
+        </summary>
+        <p className="mt-2 text-sm text-gray-500">Tap one to fill in the form. The password is password123.</p>
+        <ul className="mt-3 space-y-1">
+          {DEMO.map((d) => (
+            <li key={d.email}>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail(d.email);
+                  setPassword("password123");
+                  setError("");
+                }}
+                className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-gray-50"
+              >
+                <span className="truncate text-sm text-gray-900">{d.email}</span>
+                <span className="shrink-0 text-xs text-gray-500">{d.role}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </AuthShell>
   );
 };
 

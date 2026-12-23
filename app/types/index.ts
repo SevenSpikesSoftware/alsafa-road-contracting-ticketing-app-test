@@ -83,14 +83,28 @@ export type Department =
 export interface IAsset {
   _id: string;
   assetNumber: string;
+  /** Company tag from the IT register, e.g. SRC/IT/L/001 */
+  assetTag?: string;
+  secondaryAssetTag?: string;
   category: AssetCategory;
   subCategory?: string;
   requisitionNo: string;
   lpo: string;
   assetStatus: AssetStatus;
-  assetPrice: number;
+  assetPrice: number | null;
   comments?: string;
   isAssigned: boolean;
+  /** Who has it, as written in the register (may have no app account) */
+  holderName?: string;
+  holderEmployeeCode?: string;
+  imei?: string;
+  processor?: string;
+  storage?: string;
+  memory?: string;
+  ipAddress?: string;
+  simNumber?: string;
+  ownership?: "OWNED" | "LEASED";
+  suppliedVia?: string;
   assignedTo?: IUser | string;
   assignedDate?: Date;
   assignedBy?: IUser | string;
@@ -102,7 +116,7 @@ export interface IAsset {
   location: string;
   department: Department;
   depreciationRate: number;
-  currentValue: number;
+  currentValue: number | null;
   createdBy: IUser | string;
   lastUpdatedBy?: IUser | string;
   active: boolean;

@@ -33,3 +33,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# IT register seeds (real staff names, licence keys): kept local only
+/supabase/seeds/employees.sql
+/supabase/seeds/it_assets.sql
+/supabase/seeds/software_licenses.sql

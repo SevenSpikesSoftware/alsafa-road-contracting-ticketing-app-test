@@ -1,575 +1,432 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowLeft, Trash2 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
-import {
-  IAsset,
-  IUser,
-  AssetCategory,
-  AssetStatus,
-  Department,
-} from "../types";
+import { AssetCategory, AssetStatus, Department, IAsset } from "../types";
+import { ASSET_STATUS, AssetStatusBadge, assetName } from "./AssetTable";
+import { formatDate, formatMoney, humanize, personId, personName } from "../libs/format";
 
-interface AssetFormProps {
-  asset: Partial<IAsset> & { _id: string };
+type AssetLike = Partial<IAsset> & { _id: string };
+
+// Suggestions for the "Type" field; any text is accepted.
+const CATEGORIES: Record<AssetCategory, string[]> = {
+  CONSTRUCTION_EQUIPMENT: ["Excavator", "Bulldozer", "Crane", "Loader", "Grader", "Roller", "Paver"],
+  VEHICLES: ["Pickup", "Truck", "Car", "Van", "Bus", "Trailer"],
+  IT_EQUIPMENT: ["Laptop", "Desktop", "Monitor", "Printer", "Server", "Switch", "Router", "Access point", "Phone", "Tablet"],
+  OFFICE_FURNITURE: ["Desk", "Chair", "Cabinet", "Table", "Bookshelf"],
+  TOOLS: ["Drill", "Saw", "Grinder", "Wrench set", "Laser level"],
+  MACHINERY: ["Generator", "Compressor", "Welding machine", "Pump", "Concrete mixer"],
+  SAFETY_EQUIPMENT: ["Helmet", "Vest", "Harness", "Gas detector", "First aid kit"],
+  ELECTRICAL_EQUIPMENT: ["Transformer", "Cable", "Panel", "Meter", "Light tower"],
+  OTHER: [],
+};
+
+const STATUSES = Object.keys(ASSET_STATUS) as AssetStatus[];
+
+const DEPARTMENTS: Department[] = [
+  "ADMINISTRATION",
+  "ENGINEERING",
+  "OPERATIONS",
+  "FINANCE",
+  "HR",
+  "IT",
+  "PROCUREMENT",
+  "PROJECT_MANAGEMENT",
+  "QUALITY_CONTROL",
+  "SAFETY",
+  "MAINTENANCE",
+];
+
+const dateInput = (d: Date | string | undefined) => (d ? String(d instanceof Date ? d.toISOString() : d).split("T")[0] : "");
+
+interface SimpleUser {
+  _id: string;
+  name: string;
+  email: string;
 }
 
-const AssetForm: React.FC<AssetFormProps> = ({ asset }) => {
-  const EDITMODE = asset?._id !== "new";
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="surface p-5 sm:p-6">
+      <h2 className="section-title">{title}</h2>
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">{children}</div>
+    </section>
+  );
+}
+
+function Fact({ label, value }: { label: string; value?: React.ReactNode }) {
+  return (
+    <div>
+      <dt className="text-sm text-gray-500">{label}</dt>
+      <dd className="mt-0.5 text-[15px] text-gray-900">{value || <span className="text-gray-400">Not recorded</span>}</dd>
+    </div>
+  );
+}
+
+const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
+  const isNew = asset._id === "new";
   const router = useRouter();
   const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const canEdit = user?.role === "admin" || user?.role === "engineer";
 
-  const categories = {
-    CONSTRUCTION_EQUIPMENT: [
-      "EXCAVATOR",
-      "BULLDOZER",
-      "CRANE",
-      "LOADER",
-      "GRADER",
-    ],
-    VEHICLES: ["TRUCK", "CAR", "VAN", "MOTORCYCLE", "TRAILER"],
-    IT_EQUIPMENT: ["LAPTOP", "DESKTOP", "PRINTER", "SERVER", "NETWORK_DEVICE"],
-    OFFICE_FURNITURE: ["DESK", "CHAIR", "CABINET", "TABLE", "BOOKSHELF"],
-    TOOLS: ["DRILL", "HAMMER", "SAW", "WRENCH", "SCREWDRIVER"],
-    MACHINERY: ["GENERATOR", "COMPRESSOR", "WELDING_MACHINE", "PUMP", "MIXER"],
-    SAFETY_EQUIPMENT: ["HELMET", "VEST", "GLOVES", "GOGGLES", "HARNESS"],
-    ELECTRICAL_EQUIPMENT: ["TRANSFORMER", "CABLE", "SWITCH", "PANEL", "METER"],
-    OTHER: ["OTHER"],
-  };
-
-  const statusOptions = [
-    "ACTIVE",
-    "INACTIVE",
-    "UNDER_MAINTENANCE",
-    "DISPOSED",
-    "LOST",
-    "DAMAGED",
-    "ON_LOAN",
-    "RETIRED",
-  ];
-
-  const departments = [
-    "ADMINISTRATION",
-    "ENGINEERING",
-    "OPERATIONS",
-    "FINANCE",
-    "HR",
-    "IT",
-    "PROCUREMENT",
-    "PROJECT_MANAGEMENT",
-    "QUALITY_CONTROL",
-    "SAFETY",
-    "MAINTENANCE",
-  ];
-
-  interface FormData {
-    category: AssetCategory | "";
-    subCategory: string;
-    requisitionNo: string;
-    lpo: string;
-    assetStatus: AssetStatus;
-    assetPrice: string;
-    comments: string;
-    isAssigned: boolean;
-    assignedTo: string;
-    brand: string;
-    assetModel: string;
-    serialNumber: string;
-    purchaseDate: string;
-    warrantyExpiry: string;
-    location: string;
-    department: Department;
-    depreciationRate: string;
-  }
-
-  const [formData, setFormData] = useState<FormData>({
-    category: "",
-    subCategory: "",
-    requisitionNo: "",
-    lpo: "",
-    assetStatus: "ACTIVE",
-    assetPrice: "",
-    comments: "",
-    isAssigned: false,
-    assignedTo: "",
-    brand: "",
-    assetModel: "",
-    serialNumber: "",
-    purchaseDate: "",
-    warrantyExpiry: "",
-    location: "",
-    department: (user?.department as Department) || "ADMINISTRATION",
-    depreciationRate: "10",
+  const [form, setForm] = useState({
+    category: (asset.category ?? "") as AssetCategory | "",
+    subCategory: asset.subCategory ?? "",
+    brand: asset.brand ?? "",
+    assetModel: asset.assetModel ?? "",
+    serialNumber: asset.serialNumber ?? "",
+    assetTag: asset.assetTag ?? "",
+    assetStatus: (asset.assetStatus ?? "ACTIVE") as AssetStatus,
+    isAssigned: asset.isAssigned ?? false,
+    assignedTo: personId(asset.assignedTo),
+    holderName: asset.holderName ?? "",
+    holderEmployeeCode: asset.holderEmployeeCode ?? "",
+    location: asset.location ?? "",
+    department: ((asset.department ?? user?.department) || "IT") as Department,
+    requisitionNo: asset.requisitionNo ?? "",
+    lpo: asset.lpo ?? "",
+    assetPrice: asset.assetPrice != null ? String(asset.assetPrice) : "",
+    purchaseDate: dateInput(asset.purchaseDate),
+    warrantyExpiry: dateInput(asset.warrantyExpiry),
+    depreciationRate: asset.depreciationRate != null ? String(asset.depreciationRate) : "10",
+    comments: asset.comments ?? "",
   });
-
-  interface SimpleUser {
-    _id: string;
-    name: string;
-    email: string;
-  }
-
   const [users, setUsers] = useState<SimpleUser[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-
-  const formatDateForInput = (date: Date | string | undefined): string => {
-    if (!date) return "";
-    if (date instanceof Date) {
-      return date.toISOString().split("T")[0];
-    }
-    if (typeof date === "string") {
-      return date.split("T")[0];
-    }
-    return "";
-  };
+  const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (EDITMODE && asset) {
-      setFormData({
-        category: asset.category || "",
-        subCategory: asset.subCategory || "",
-        requisitionNo: asset.requisitionNo || "",
-        lpo: asset.lpo || "",
-        assetStatus: asset.assetStatus || "ACTIVE",
-        assetPrice: asset.assetPrice?.toString() || "",
-        comments: asset.comments || "",
-        isAssigned: asset.isAssigned || false,
-        assignedTo:
-          typeof asset.assignedTo === "object"
-            ? asset.assignedTo?._id || ""
-            : asset.assignedTo || "",
-        brand: asset.brand || "",
-        assetModel: asset.assetModel || "",
-        serialNumber: asset.serialNumber || "",
-        purchaseDate: formatDateForInput(asset.purchaseDate),
-        warrantyExpiry: formatDateForInput(asset.warrantyExpiry),
-        location: asset.location || "",
-        department:
-          (asset.department as Department) ||
-          (user?.department as Department) ||
-          "ADMINISTRATION",
-        depreciationRate: asset.depreciationRate?.toString() || "10",
-      });
-    }
+    if (!canEdit) return;
+    fetch("/api/users", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : { users: [] }))
+      .then((d) => setUsers(d.users || []))
+      .catch(() => setUsers([]));
+  }, [canEdit]);
 
-    fetchUsers();
-  }, [EDITMODE, asset, user]);
+  const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
+    setForm((f) => ({ ...f, [key]: value }));
 
-  const fetchUsers = async () => {
-    try {
-      const response = await fetch("/api/users", { credentials: "include" });
-      if (!response.ok) throw new Error("Failed to load users");
-      const data = await response.json();
-      setUsers(data.users || []);
-    } catch (error) {
-      console.error("Error fetching users:", error);
-      setUsers([]);
-    }
-  };
-
-  const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-    >
-  ) => {
-    const { name, value, type } = e.target;
-    const checked = "checked" in e.target ? e.target.checked : false;
-
-    if (name === "category") {
-      setFormData((prev) => ({
-        ...prev,
-        [name]: value as AssetCategory,
-        subCategory: "",
-      }));
-    } else if (name === "isAssigned") {
-      setFormData((prev) => ({
-        ...prev,
-        [name]: checked,
-        assignedTo: checked ? prev.assignedTo : "",
-      }));
-    } else {
-      setFormData((prev) => ({
-        ...prev,
-        [name]: type === "checkbox" ? checked : value,
-      }));
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
-
+    setError("");
+    if (form.isAssigned && !form.assignedTo && !form.holderName.trim()) {
+      setError("Choose or type who the asset is handed to, or switch off “Handed to someone”.");
+      return;
+    }
+    setSaving(true);
     try {
-      const submitData = {
-        ...formData,
-        assetPrice: parseFloat(formData.assetPrice),
-        depreciationRate: parseFloat(formData.depreciationRate),
-      };
-
-      const url = EDITMODE ? `/api/assets/${asset._id}` : "/api/assets";
-
-      const method = EDITMODE ? "PUT" : "POST";
-
-      const response = await fetch(url, {
-        method,
-        headers: {
-          "Content-Type": "application/json",
-        },
+      const res = await fetch(isNew ? "/api/assets" : `/api/assets/${asset._id}`, {
+        method: isNew ? "POST" : "PUT",
+        headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ formData: submitData }),
+        body: JSON.stringify({
+          formData: {
+            ...form,
+            assignedTo: form.isAssigned ? form.assignedTo : "",
+            // An app account's name, or the name typed for someone without one.
+            holderName: !form.isAssigned
+              ? ""
+              : form.assignedTo
+                ? users.find((u) => u._id === form.assignedTo)?.name ?? form.holderName
+                : form.holderName.trim(),
+            holderEmployeeCode: form.isAssigned ? form.holderEmployeeCode.trim() : "",
+            assetPrice: parseFloat(form.assetPrice),
+            depreciationRate: parseFloat(form.depreciationRate),
+          },
+        }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Failed to save asset");
-      }
-
-      alert(
-        `✅ Asset ${EDITMODE ? "Updated" : "Created"} Successfully!\n\n` +
-          `Asset Number: ${data.asset?.assetNumber || "Generated"}\n` +
-          `Category: ${submitData.category?.replace(/_/g, " ")}\n` +
-          `Sub Category: ${submitData.subCategory?.replace(/_/g, " ")}\n` +
-          `Requisition No: ${submitData.requisitionNo}\n` +
-          `LPO: ${submitData.lpo}\n` +
-          `Asset Price: AED ${submitData.assetPrice?.toLocaleString()}`
-      );
-      
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "The asset could not be saved.");
       router.push("/assets");
-    } catch (error: any) {
-      console.error("Error saving asset:", error);
-      alert("Error: " + (error?.message || "Unknown error occurred"));
-    } finally {
-      setLoading(false);
+      router.refresh();
+    } catch (err: any) {
+      setError(err.message);
+      setSaving(false);
     }
   };
 
-  const availableSubCategories = formData.category
-    ? categories[formData.category] || []
-    : [];
+  const handleRemove = async () => {
+    if (!window.confirm("Remove this asset from the register?")) return;
+    setRemoving(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/assets/${asset._id}`, { method: "DELETE", credentials: "include" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.message || "The asset could not be removed.");
+      router.push("/assets");
+      router.refresh();
+    } catch (err: any) {
+      setError(err.message);
+      setRemoving(false);
+    }
+  };
+
+  const back = (
+    <Link href="/assets" className="-ml-2 mb-4 inline-flex h-10 items-center gap-1.5 rounded-lg px-2 text-sm text-gray-600 hover:text-gray-900">
+      <ArrowLeft className="h-4 w-4" aria-hidden />
+      All assets
+    </Link>
+  );
+
+  const header = isNew ? (
+    <header className="mb-6">
+      <h1 className="display text-[1.75rem] sm:text-4xl">Add an asset</h1>
+      <p className="mt-2 text-base text-gray-600">Register equipment so it can be tracked, handed out and valued.</p>
+    </header>
+  ) : (
+    <header className="mb-6">
+      <div className="flex flex-wrap items-center gap-3">
+        <AssetStatusBadge status={asset.assetStatus ?? "ACTIVE"} />
+        <span className="tabular text-sm text-gray-500">{asset.assetTag || asset.assetNumber}</span>
+      </div>
+      <h1 className="display mt-3 text-[1.75rem] sm:text-4xl">{assetName(asset as IAsset)}</h1>
+      {asset.assetPrice != null && (
+        <p className="mt-2 text-sm text-gray-500">
+          Worth {formatMoney(asset.currentValue)} today, bought for {formatMoney(asset.assetPrice)}.
+        </p>
+      )}
+    </header>
+  );
+
+  // Staff members who are not engineers or admins can look, not change.
+  if (!canEdit) {
+    return (
+      <div className="page-narrow">
+        {back}
+        {header}
+        <div className="surface p-5 sm:p-6">
+          <dl className="grid gap-5 sm:grid-cols-2">
+            <Fact label="Type" value={humanize(asset.subCategory || asset.category)} />
+            <Fact label="Serial number" value={asset.serialNumber} />
+            <Fact label="With" value={asset.holderName || (asset.assignedTo ? personName(asset.assignedTo) : "In store")} />
+            <Fact label="Since" value={formatDate(asset.assignedDate)} />
+            <Fact label="Site" value={asset.location} />
+            <Fact label="Department" value={humanize(asset.department)} />
+            <Fact label="Asset tag" value={asset.assetTag} />
+            <Fact label="Specs" value={[asset.processor, asset.storage, asset.memory].filter(Boolean).join(" / ")} />
+            <Fact label="IMEI" value={asset.imei} />
+            <Fact label="Warranty ends" value={formatDate(asset.warrantyExpiry)} />
+            <Fact label="Notes" value={asset.comments} />
+          </dl>
+        </div>
+        <p className="mt-4 text-sm text-gray-500">
+          Something wrong with it?{" "}
+          <Link href="/TicketPage/new" className="font-medium text-blue-700 hover:underline">
+            Report a problem
+          </Link>
+          .
+        </p>
+      </div>
+    );
+  }
+
+  const suggestions = form.category ? CATEGORIES[form.category] : [];
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-lg shadow-sm">
-          <div className="px-6 py-4 border-b border-gray-200">
-            <h1 className="text-2xl font-bold text-gray-900">
-              {EDITMODE ? "Edit Asset" : "Add New Asset"}
-            </h1>
-            <p className="text-gray-600 mt-1">
-              {EDITMODE
-                ? "Update asset information"
-                : "Add a new asset to the inventory"}
-            </p>
+    <div className="page-narrow">
+      {back}
+      {header}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <Section title="What it is">
+          <div>
+            <label htmlFor="category">Category</label>
+            <select id="category" value={form.category} onChange={(e) => set("category", e.target.value as AssetCategory)} required>
+              <option value="">Choose a category</option>
+              {Object.keys(CATEGORIES).map((c) => (
+                <option key={c} value={c}>
+                  {humanize(c)}
+                </option>
+              ))}
+            </select>
           </div>
+          <div>
+            <label htmlFor="subCategory">Type</label>
+            <input
+              id="subCategory"
+              list="asset-types"
+              value={form.subCategory}
+              onChange={(e) => set("subCategory", e.target.value)}
+              placeholder="e.g. Laptop"
+              required
+              autoComplete="off"
+            />
+            <datalist id="asset-types">
+              {suggestions.map((s) => (
+                <option key={s} value={s} />
+              ))}
+            </datalist>
+          </div>
+          <div>
+            <label htmlFor="brand">Brand</label>
+            <input id="brand" value={form.brand} onChange={(e) => set("brand", e.target.value)} placeholder="e.g. Dell" />
+          </div>
+          <div>
+            <label htmlFor="assetModel">Model</label>
+            <input id="assetModel" value={form.assetModel} onChange={(e) => set("assetModel", e.target.value)} placeholder="e.g. Latitude 5440" />
+          </div>
+          <div>
+            <label htmlFor="serialNumber">Serial number</label>
+            <input id="serialNumber" value={form.serialNumber} onChange={(e) => set("serialNumber", e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor="assetTag">Asset tag</label>
+            <input id="assetTag" value={form.assetTag} onChange={(e) => set("assetTag", e.target.value)} placeholder="e.g. SRC/IT/L/001" autoComplete="off" />
+          </div>
+        </Section>
 
-          <form onSubmit={handleSubmit} className="p-6 space-y-6">
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Category *
-                </label>
-                <select
-                  name="category"
-                  value={formData.category}
-                  onChange={handleChange}
-                  required
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">--Select--</option>
-                  {Object.keys(categories).map((category) => (
-                    <option key={category} value={category}>
-                      {category.replace(/_/g, " ")}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Sub Category *
-                </label>
-                <select
-                  name="subCategory"
-                  value={formData.subCategory}
-                  onChange={handleChange}
-                  required
-                  disabled={!formData.category}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:bg-gray-100"
-                >
-                  <option value="">--Select--</option>
-                  {availableSubCategories.map((subCategory) => (
-                    <option key={subCategory} value={subCategory}>
-                      {subCategory.replace(/_/g, " ")}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Requisition No. *
-                </label>
-                <input
-                  type="text"
-                  name="requisitionNo"
-                  value={formData.requisitionNo}
-                  onChange={handleChange}
-                  required
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  LPO *
-                </label>
-                <input
-                  type="text"
-                  name="lpo"
-                  value={formData.lpo}
-                  onChange={handleChange}
-                  required
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Asset Status *
-                </label>
-                <select
-                  name="assetStatus"
-                  value={formData.assetStatus}
-                  onChange={handleChange}
-                  required
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                >
-                  <option value="">--Select--</option>
-                  {statusOptions.map((status) => (
-                    <option key={status} value={status}>
-                      {status.replace(/_/g, " ")}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Asset Price (AED) *
-                </label>
-                <input
-                  type="number"
-                  name="assetPrice"
-                  value={formData.assetPrice}
-                  onChange={handleChange}
-                  required
-                  min="0"
-                  step="0.01"
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Brand
-                </label>
-                <input
-                  type="text"
-                  name="brand"
-                  value={formData.brand}
-                  onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Model
-                </label>
-                <input
-                  type="text"
-                  name="assetModel"
-                  value={formData.assetModel}
-                  onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Serial Number
-                </label>
-                <input
-                  type="text"
-                  name="serialNumber"
-                  value={formData.serialNumber}
-                  onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Purchase Date
-                </label>
-                <input
-                  type="date"
-                  name="purchaseDate"
-                  value={formData.purchaseDate}
-                  onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Warranty Expiry
-                </label>
-                <input
-                  type="date"
-                  name="warrantyExpiry"
-                  value={formData.warrantyExpiry}
-                  onChange={handleChange}
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Depreciation Rate (%)
-                </label>
-                <input
-                  type="number"
-                  name="depreciationRate"
-                  value={formData.depreciationRate}
-                  onChange={handleChange}
-                  min="0"
-                  max="100"
-                  step="0.1"
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Location *
-                </label>
-                <input
-                  type="text"
-                  name="location"
-                  value={formData.location}
-                  onChange={handleChange}
-                  required
-                  placeholder="e.g., Main Office, Site 1, Warehouse"
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Department *
-                </label>
-                <select
-                  name="department"
-                  value={formData.department}
-                  onChange={handleChange}
-                  required
-                  className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                >
-                  {departments.map((dept) => (
-                    <option key={dept} value={dept}>
-                      {dept.replace(/_/g, " ")}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Comments
-              </label>
-              <textarea
-                name="comments"
-                value={formData.comments}
-                onChange={handleChange}
-                rows={3}
-                maxLength={500}
-                className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Additional notes about the asset..."
+        <Section title="Where it is and who has it">
+          <div className="sm:col-span-2">
+            <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-gray-200 px-4 py-3">
+              <span>
+                <span className="block text-sm font-medium text-gray-900">Handed to someone</span>
+                <span className="block text-sm font-normal text-gray-500">Switch off when it goes back to the store.</span>
+              </span>
+              <input
+                type="checkbox"
+                role="switch"
+                checked={form.isAssigned}
+                onChange={(e) => setForm((f) => ({ ...f, isAssigned: e.target.checked, assignedTo: e.target.checked ? f.assignedTo : "" }))}
+                className="peer sr-only"
               />
-              <p className="text-sm text-gray-500 mt-1">
-                {formData.comments.length}/500 characters
-              </p>
+              <span
+                aria-hidden
+                className="relative h-6 w-11 shrink-0 rounded-full bg-gray-300 transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-blue-600 peer-checked:after:translate-x-5 peer-focus-visible:ring-4 peer-focus-visible:ring-blue-600/25"
+              />
+            </label>
+          </div>
+          {form.isAssigned && (
+            <div className="sm:col-span-2">
+              <label htmlFor="assignedTo">Handed to</label>
+              <select id="assignedTo" value={form.assignedTo} onChange={(e) => set("assignedTo", e.target.value)}>
+                <option value="">Someone without an app account</option>
+                {users.map((u) => (
+                  <option key={u._id} value={u._id}>
+                    {u.name}
+                  </option>
+                ))}
+              </select>
             </div>
-
-            <div className="border-t border-gray-200 pt-6">
-              <div className="flex items-center space-x-3 mb-4">
-                <input
-                  type="checkbox"
-                  name="isAssigned"
-                  checked={formData.isAssigned}
-                  onChange={handleChange}
-                  className="h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <label className="text-sm font-medium text-gray-700">
-                  Asset Assignment
-                </label>
+          )}
+          {form.isAssigned && !form.assignedTo && (
+            <>
+              <div>
+                <label htmlFor="holderName">Their name</label>
+                <input id="holderName" value={form.holderName} onChange={(e) => set("holderName", e.target.value)} required autoComplete="off" />
               </div>
+              <div>
+                <label htmlFor="holderEmployeeCode">Employee code</label>
+                <input id="holderEmployeeCode" value={form.holderEmployeeCode} onChange={(e) => set("holderEmployeeCode", e.target.value)} placeholder="e.g. SS14" autoComplete="off" />
+              </div>
+            </>
+          )}
+          <div>
+            <label htmlFor="location">Site or office</label>
+            <input id="location" value={form.location} onChange={(e) => set("location", e.target.value)} placeholder="e.g. Main Office - Al Quoz" />
+          </div>
+          <div>
+            <label htmlFor="department">Department</label>
+            <select id="department" value={form.department} onChange={(e) => set("department", e.target.value as Department)} required>
+              {DEPARTMENTS.map((d) => (
+                <option key={d} value={d}>
+                  {humanize(d)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="assetStatus">Condition</label>
+            <select id="assetStatus" value={form.assetStatus} onChange={(e) => set("assetStatus", e.target.value as AssetStatus)} required>
+              {STATUSES.map((s) => (
+                <option key={s} value={s}>
+                  {ASSET_STATUS[s].label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </Section>
 
-              {formData.isAssigned && (
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Assigned To
-                  </label>
-                  <select
-                    name="assignedTo"
-                    value={formData.assignedTo}
-                    onChange={handleChange}
-                    className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  >
-                    <option value="">Select User</option>
-                    {users.map((user) => (
-                      <option key={user._id} value={user._id}>
-                        {user.name} ({user.email})
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
+        <Section title="Purchase">
+          <div>
+            <label htmlFor="assetPrice">Price paid (AED)</label>
+            <input
+              id="assetPrice"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="0.01"
+              value={form.assetPrice}
+              onChange={(e) => set("assetPrice", e.target.value)}
+            />
+          </div>
+          <div>
+            <label htmlFor="depreciationRate">Loses value each year (%)</label>
+            <input
+              id="depreciationRate"
+              type="number"
+              inputMode="decimal"
+              min="0"
+              max="100"
+              step="0.1"
+              value={form.depreciationRate}
+              onChange={(e) => set("depreciationRate", e.target.value)}
+            />
+          </div>
+          <div>
+            <label htmlFor="purchaseDate">Bought on</label>
+            <input id="purchaseDate" type="date" value={form.purchaseDate} onChange={(e) => set("purchaseDate", e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor="warrantyExpiry">Warranty ends</label>
+            <input id="warrantyExpiry" type="date" value={form.warrantyExpiry} onChange={(e) => set("warrantyExpiry", e.target.value)} />
+          </div>
+          <div>
+            <label htmlFor="requisitionNo">Requisition number</label>
+            <input id="requisitionNo" value={form.requisitionNo} onChange={(e) => set("requisitionNo", e.target.value)} placeholder="e.g. REQ-2026-000004" />
+          </div>
+          <div>
+            <label htmlFor="lpo">Purchase order (LPO)</label>
+            <input id="lpo" value={form.lpo} onChange={(e) => set("lpo", e.target.value)} placeholder="e.g. PO-2026-000002" />
+          </div>
+          <div className="sm:col-span-2">
+            <div className="flex items-baseline justify-between">
+              <label htmlFor="comments">Notes</label>
+              <span className="tabular text-xs text-gray-400">{form.comments.length}/500</span>
             </div>
+            <textarea id="comments" rows={3} maxLength={500} value={form.comments} onChange={(e) => set("comments", e.target.value)} />
+          </div>
+        </Section>
 
-            <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
-              <button
-                type="button"
-                onClick={() => router.back()}
-                className="px-6 py-3 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="px-6 py-3 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:ring-2 focus:ring-blue-500 disabled:opacity-50 transition-colors"
-              >
-                {loading
-                  ? "Saving..."
-                  : EDITMODE
-                  ? "Update Asset"
-                  : "Create Asset"}
-              </button>
-            </div>
-          </form>
+        {error && (
+          <p className="alert-error" role="alert">
+            {error}
+          </p>
+        )}
+
+        <div className="action-bar sticky bottom-0 -mx-4 flex gap-2 border-t border-gray-200 bg-gray-50/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:justify-end sm:border-0 sm:bg-transparent sm:px-0 sm:py-2">
+          <Link href="/assets" className="btn-secondary flex-1 sm:flex-none">
+            Cancel
+          </Link>
+          <button type="submit" disabled={saving} className="btn flex-[2] sm:flex-none">
+            {saving ? "Saving..." : isNew ? "Add asset" : "Save changes"}
+          </button>
         </div>
-      </div>
+      </form>
+
+      {!isNew && isAdmin && (
+        <div className="mt-10 flex flex-col gap-3 border-t border-gray-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-gray-500">Sold, scrapped or written off? Remove it from the register.</p>
+          <button type="button" onClick={handleRemove} disabled={removing} className="btn-danger">
+            <Trash2 className="h-4 w-4" aria-hidden />
+            {removing ? "Removing..." : "Remove asset"}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

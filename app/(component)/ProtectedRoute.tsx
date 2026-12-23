@@ -3,6 +3,7 @@
 import { useAuth } from "../contexts/AuthContext";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { PageLoader } from "./ui";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -30,13 +31,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
     }
   }, [user, loading, requiredRole, router, hasRole]);
 
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-64">
-        <div className="text-default-text">Loading...</div>
-      </div>
-    );
-  }
+  if (loading) return <PageLoader />;
 
   if (!user) {
     return null;
