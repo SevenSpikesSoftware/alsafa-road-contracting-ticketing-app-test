@@ -33,6 +33,15 @@ export async function getAuthContext(): Promise<AuthContext | null> {
   return { supabase, user: toUser(profile) };
 }
 
+/** Admins and engineers: the people who run the asset register. */
+export function isStaff(user: IUser) {
+  return user.role === "admin" || user.role === "engineer";
+}
+
+export function forbidden(message: string) {
+  return NextResponse.json({ message }, { status: 403 });
+}
+
 export function unauthorized() {
   return NextResponse.json(
     { message: "Authentication required" },

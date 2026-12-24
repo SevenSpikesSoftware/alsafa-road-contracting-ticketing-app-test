@@ -27,7 +27,16 @@ export const ASSET_SELECT = `*, depreciated_value,
   creator:profiles!assets_created_by_fkey(${PERSON}),
   assignee:profiles!assets_assigned_to_fkey(${PERSON}),
   assigner:profiles!assets_assigned_by_fkey(${PERSON}),
-  updater:profiles!assets_last_updated_by_fkey(${PERSON})`;
+  updater:profiles!assets_last_updated_by_fkey(${PERSON}),
+  employee:employees!assets_employee_id_fkey(id, full_name, employee_code)`;
+
+export const ASSET_MOVE_SELECT = `id, asset_id, holder_name, employee_code, employee_id, location, notes,
+  started_on, ended_on, is_current, source_row_id, created_at,
+  recorder:profiles!asset_assignments_created_by_fkey(id, name)`;
+
+export const EMPLOYEE_SELECT = `id, employee_code, full_name, other_names, designation, location,
+  is_shared, profile_id, active, notes, created_at, updated_at,
+  login_name, login_email, asset_count, licence_count`;
 
 export const REQUISITION_SELECT = `*,
   requester:profiles!requisitions_requested_by_fkey(${PERSON}),
@@ -148,8 +157,10 @@ export function toAsset(r: Row) {
     assetPrice: r.asset_price == null ? null : Number(r.asset_price),
     comments: r.comments ?? "",
     isAssigned: r.is_assigned,
-    holderName: r.holder_name ?? "",
-    holderEmployeeCode: r.holder_employee_code ?? "",
+    // The directory record wins, so renaming a person shows on every device.
+    holderName: r.employee?.full_name ?? r.holder_name ?? "",
+    holderEmployeeCode: r.employee?.employee_code ?? r.holder_employee_code ?? "",
+    employeeId: r.employee_id ?? null,
     assignedTo: person(r.assignee, r.assigned_to),
     assignedDate: r.assigned_date,
     assignedBy: person(r.assigner, r.assigned_by),
@@ -200,6 +211,7 @@ export function assetInput(input: Row) {
       assetTag: "asset_tag",
       holderName: "holder_name",
       holderEmployeeCode: "holder_employee_code",
+      employeeId: "employee_id",
       purchaseDate: "purchase_date",
       warrantyExpiry: "warranty_expiry",
       location: "location",
@@ -218,6 +230,7 @@ export function assetInput(input: Row) {
       "assetTag",
       "holderName",
       "holderEmployeeCode",
+      "employeeId",
       "requisitionNo",
       "lpo",
       "location",
@@ -235,6 +248,93 @@ export function assetInput(input: Row) {
   }
 
   return row;
+}
+
+/** A row of asset_assignments; `asset` is set when the asset was embedded. */
+export function toAssetMove(r: Row) {
+  return {
+    _id: r.id,
+    assetId: r.asset_id,
+    holderName: r.holder_name ?? "",
+    employeeCode: r.employee_code ?? "",
+    employeeId: r.employee_id ?? null,
+    location: r.location ?? "",
+    notes: r.notes ?? "",
+    startedOn: r.started_on,
+    endedOn: r.ended_on,
+    isCurrent: r.is_current,
+    imported: r.source_row_id != null,
+    recordedBy: r.recorder ? { _id: r.recorder.id, name: r.recorder.name } : undefined,
+    createdAt: r.created_at,
+    asset: r.asset
+      ? {
+          _id: r.asset.id,
+          assetNumber: r.asset.asset_number,
+          assetTag: r.asset.asset_tag ?? "",
+          brand: r.asset.brand ?? "",
+          assetModel: r.asset.asset_model ?? "",
+          subCategory: r.asset.sub_category ?? "",
+          category: r.asset.category,
+        }
+      : undefined,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Employees (staff directory)
+// ---------------------------------------------------------------------------
+export function toEmployee(r: Row) {
+  return {
+    _id: r.id,
+    employeeCode: r.employee_code ?? "",
+    fullName: r.full_name,
+    otherNames: r.other_names ?? [],
+    designation: r.designation ?? "",
+    location: r.location ?? "",
+    isShared: r.is_shared,
+    profileId: r.profile_id ?? null,
+    loginName: r.login_name ?? undefined,
+    loginEmail: r.login_email ?? undefined,
+    active: r.active,
+    notes: r.notes ?? "",
+    assetCount: Number(r.asset_count ?? 0),
+    licenceCount: Number(r.licence_count ?? 0),
+    createdAt: r.created_at,
+    updatedAt: r.updated_at,
+  };
+}
+
+/** Fields staff may set; profileId (the login link) is checked by the route. */
+export function employeeInput(input: Row) {
+  const row = pick(
+    input,
+    {
+      fullName: "full_name",
+      employeeCode: "employee_code",
+      designation: "designation",
+      location: "location",
+      isShared: "is_shared",
+      active: "active",
+      notes: "notes",
+      profileId: "profile_id",
+    },
+    ["employeeCode", "designation", "location", "notes", "profileId"]
+  );
+  for (const key of ["full_name", "employee_code", "designation", "location", "notes"]) {
+    if (typeof row[key] === "string") row[key] = row[key].trim() || (key === "full_name" ? row[key] : null);
+  }
+  return row;
+}
+
+export function toLicence(r: Row) {
+  return {
+    _id: r.id,
+    softwareName: r.software_name ?? "",
+    vendor: r.vendor ?? "",
+    issuedOn: r.issued_on,
+    assetTag: r.asset_tag ?? "",
+    assetId: r.asset_id ?? null,
+  };
 }
 
 // ---------------------------------------------------------------------------

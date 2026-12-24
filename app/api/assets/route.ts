@@ -3,6 +3,10 @@ import { getAuthContext, unauthorized } from "../../libs/authMiddleware";
 import { ASSET_SELECT, assetInput, toAsset } from "../../libs/mappers";
 import { dbError, serverError } from "../../libs/apiErrors";
 
+// Supabase returns at most 1000 rows per request (max_rows), and the register
+// is close to that, so read the list in pages.
+const PAGE = 1000;
+
 // Row-level security: admins see all assets, engineers their department's,
 // users the assets assigned to them.
 export async function GET() {
@@ -10,15 +14,22 @@ export async function GET() {
     const auth = await getAuthContext();
     if (!auth) return unauthorized();
 
-    const { data, error } = await auth.supabase
-      .from("assets")
-      .select(ASSET_SELECT)
-      .eq("active", true)
-      .order("created_at", { ascending: false });
+    const rows: Record<string, any>[] = [];
+    for (let from = 0; ; from += PAGE) {
+      const { data, error } = await auth.supabase
+        .from("assets")
+        .select(ASSET_SELECT)
+        .eq("active", true)
+        .order("created_at", { ascending: false })
+        .order("id")
+        .range(from, from + PAGE - 1);
 
-    if (error) return dbError(error, "Error fetching assets");
+      if (error) return dbError(error, "Error fetching assets");
+      rows.push(...data);
+      if (data.length < PAGE) break;
+    }
 
-    return NextResponse.json({ assets: data.map(toAsset) }, { status: 200 });
+    return NextResponse.json({ assets: rows.map(toAsset) }, { status: 200 });
   } catch (error) {
     return serverError(error, "Error fetching assets");
   }
@@ -39,10 +50,25 @@ export async function POST(req: NextRequest) {
     }
 
     const { formData } = await req.json();
+    const row: Record<string, any> = { ...assetInput(formData ?? {}), created_by: auth.user._id };
+
+    // Handed to someone in the directory: they see it in the app if they
+    // have a login.
+    if (row.employee_id) {
+      const { data: employee, error } = await auth.supabase
+        .from("employees")
+        .select("id, profile_id")
+        .eq("id", row.employee_id)
+        .single();
+      if (error) return dbError(error, "Error finding that person");
+      row.assigned_to = employee.profile_id;
+      row.holder_name = null;
+      row.holder_employee_code = null;
+    }
 
     const { data, error } = await auth.supabase
       .from("assets")
-      .insert({ ...assetInput(formData ?? {}), created_by: auth.user._id })
+      .insert(row)
       .select(ASSET_SELECT)
       .single();
 

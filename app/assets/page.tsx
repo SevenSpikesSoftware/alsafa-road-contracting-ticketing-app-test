@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus } from "lucide-react";
+import { BarChart3, Plus } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import AssetTable from "../(component)/AssetTable";
 import { ErrorPanel, PageHeader, PageLoader } from "../(component)/ui";
@@ -60,7 +60,15 @@ const AssetsPage: React.FC = () => {
   }
 
   const inUse = assets.filter((a) => a.isAssigned).length;
-  const total = assets.reduce((sum, a) => sum + (a.currentValue || 0), 0);
+  // Same rule as the asset report: disposed, lost and retired assets are
+  // worth nothing to the company, and unpriced ones cannot be valued.
+  const valued = assets.filter(
+    (a) => a.assetPrice != null && !["DISPOSED", "LOST", "RETIRED"].includes(a.assetStatus)
+  );
+  const total = valued.reduce((sum, a) => sum + (a.currentValue || 0), 0);
+  const valueText = valued.length
+    ? ` Worth ${formatMoney(total)} today, counting the ${valued.length} with a price.`
+    : "";
 
   return (
     <div className="page">
@@ -70,17 +78,23 @@ const AssetsPage: React.FC = () => {
           loading
             ? " "
             : isStaff
-              ? `${assets.length} assets, ${inUse} handed out, worth ${formatMoney(total)} today.`
+              ? `${assets.length.toLocaleString("en-US")} assets, ${inUse.toLocaleString("en-US")} handed out.${valueText}`
               : assets.length
                 ? `${assets.length} item${assets.length === 1 ? " is" : "s are"} assigned to you.`
                 : "Nothing is assigned to you yet."
         }
         action={
           isStaff && (
-            <Link href="/assets/new" className="btn w-full sm:w-auto">
-              <Plus className="h-4 w-4" aria-hidden />
-              Add asset
-            </Link>
+            <>
+              <Link href="/reports" className="btn-secondary flex-1 sm:flex-none">
+                <BarChart3 className="h-4 w-4" aria-hidden />
+                Overview
+              </Link>
+              <Link href="/assets/new" className="btn flex-1 sm:flex-none">
+                <Plus className="h-4 w-4" aria-hidden />
+                Add asset
+              </Link>
+            </>
           )
         }
       />

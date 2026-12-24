@@ -25,6 +25,10 @@ To load the demo data as well, run `npx supabase db push --include-seed`, or pas
 | `…0600_requisitions` | `requisitions`, items, approvals, attachments, history (audit trigger) |
 | `…0700_purchase_orders` | `purchase_orders`, items, deliveries, delivery items, invoices, attachments |
 | `…0800_assets` | `assets` and the `depreciated_value(assets)` computed field |
+| `…0900_app_support` | Requisition helpers used by the API |
+| `20261217…0100_it_asset_register` | IT register columns on `assets`, holder history (`asset_assignments`), `software_licenses`, raw import rows |
+| `20261217…0200_employees` | Staff directory (`employees`), auto-linking of holders, `employee_review`, `merge_employees()` |
+| `20261224…0100_asset_checkout_and_overview` | `checkout_asset()` / `checkin_asset()`, `employee_directory` view, `asset_overview()` for the asset dashboard |
 
 Triggers do the work that the Mongoose hooks used to do:
 

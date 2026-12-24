@@ -105,6 +105,8 @@ export interface IAsset {
   simNumber?: string;
   ownership?: "OWNED" | "LEASED";
   suppliedVia?: string;
+  /** The holder's record in the staff directory, when linked */
+  employeeId?: string | null;
   assignedTo?: IUser | string;
   assignedDate?: Date;
   assignedBy?: IUser | string;
@@ -142,6 +144,114 @@ export interface AssetFormData {
   location: string;
   department: Department;
   depreciationRate: string;
+}
+
+/** A person (or team) in the staff directory. Most have no app login. */
+export interface IEmployee {
+  _id: string;
+  employeeCode: string;
+  fullName: string;
+  otherNames: string[];
+  designation: string;
+  location: string;
+  /** A team, consultant, client or store rather than one person */
+  isShared: boolean;
+  profileId: string | null;
+  loginName?: string;
+  loginEmail?: string;
+  active: boolean;
+  notes: string;
+  assetCount: number;
+  licenceCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** One stretch of time an asset spent with a holder, or in the store. */
+export interface IAssetMove {
+  _id: string;
+  assetId: string;
+  holderName: string;
+  employeeCode: string;
+  employeeId: string | null;
+  location: string;
+  notes: string;
+  startedOn: string | null;
+  endedOn: string | null;
+  isCurrent: boolean;
+  /** Came from the imported register (which has no dates) */
+  imported: boolean;
+  recordedBy?: { _id: string; name: string } | string;
+  createdAt: string;
+  asset?: Pick<IAsset, "_id" | "assetNumber" | "assetTag" | "brand" | "assetModel" | "subCategory" | "category">;
+}
+
+export interface ISoftwareLicence {
+  _id: string;
+  softwareName: string;
+  vendor: string;
+  issuedOn: string | null;
+  assetTag: string;
+  assetId: string | null;
+}
+
+export interface OverviewGroup {
+  key: string;
+  count: number;
+  in_use: number;
+  book_value?: number;
+}
+
+export interface AssetOverview {
+  generated_at: string;
+  totals: {
+    assets: number;
+    in_service: number;
+    in_use: number;
+    in_store: number;
+    priced: number;
+    unpriced: number;
+    cost: number;
+    book_value: number;
+    with_warranty: number;
+    warranty_expired: number;
+    warranty_30: number;
+    warranty_90: number;
+    needs_attention: number;
+    no_site: number;
+  };
+  by_category: OverviewGroup[];
+  by_status: OverviewGroup[];
+  by_department: OverviewGroup[];
+  by_type: OverviewGroup[];
+  by_site: OverviewGroup[];
+  warranty_soon: Array<{
+    id: string;
+    asset_number: string;
+    asset_tag: string | null;
+    brand: string | null;
+    asset_model: string | null;
+    sub_category: string | null;
+    category: AssetCategory;
+    holder_name: string | null;
+    location: string | null;
+    warranty_expiry: string;
+  }>;
+  recent_moves: Array<{
+    id: string;
+    asset_id: string;
+    asset_number: string;
+    asset_tag: string | null;
+    brand: string | null;
+    asset_model: string | null;
+    sub_category: string | null;
+    category: AssetCategory;
+    holder_name: string | null;
+    employee_id: string | null;
+    location: string | null;
+    started_on: string | null;
+    created_at: string;
+  }>;
 }
 
 export interface ApiResponse<T = any> {

@@ -89,3 +89,30 @@ export const PRIORITY_LABELS: Record<number, string> = {
   4: "High",
   5: "Critical",
 };
+
+/** Today as YYYY-MM-DD in local time, for date inputs. */
+export function todayInput() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Whole days from one date to another (or to today). */
+export function daysBetween(from: Date | string, to?: Date | string | null) {
+  const day = (x: Date) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate());
+  return Math.round((day(to ? new Date(to) : new Date()) - day(new Date(from))) / 86_400_000);
+}
+
+/** 3 days, 5 months, 2 years: how long someone had something. */
+export function formatDuration(days: number) {
+  if (days < 1) return "less than a day";
+  if (days < 45) return `${days} day${days === 1 ? "" : "s"}`;
+  const months = Math.round(days / 30.44);
+  if (months < 18) return `${months} month${months === 1 ? "" : "s"}`;
+  const years = Math.round((days / 365.25) * 10) / 10;
+  return `${years} years`;
+}
+
+/** 1234 -> "1,234" */
+export function formatCount(n: number | undefined | null) {
+  return (n ?? 0).toLocaleString("en-US");
+}

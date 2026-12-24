@@ -3,11 +3,14 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Trash2 } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Trash2 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { AssetCategory, AssetStatus, Department, IAsset } from "../types";
 import { ASSET_STATUS, AssetStatusBadge, assetName } from "./AssetTable";
-import { formatDate, formatMoney, humanize, personId, personName } from "../libs/format";
+import { daysBetween, formatDate, formatMoney, humanize, personName } from "../libs/format";
+import AssetHolderPanel from "./AssetHolderPanel";
+import AssetHistory from "./AssetHistory";
+import EmployeePicker, { HolderChoice, holderChoicePayload, isHolderChoiceComplete } from "./EmployeePicker";
 
 type AssetLike = Partial<IAsset> & { _id: string };
 
@@ -42,12 +45,6 @@ const DEPARTMENTS: Department[] = [
 
 const dateInput = (d: Date | string | undefined) => (d ? String(d instanceof Date ? d.toISOString() : d).split("T")[0] : "");
 
-interface SimpleUser {
-  _id: string;
-  name: string;
-  email: string;
-}
-
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="surface p-5 sm:p-6">
@@ -66,7 +63,59 @@ function Fact({ label, value }: { label: string; value?: React.ReactNode }) {
   );
 }
 
-const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
+/**
+ * Straight-line book value, the same sum as depreciated_value() in the
+ * database, so it can follow the form while someone types.
+ */
+function bookValue(price: number, ratePct: number, bought: string) {
+  if (!bought || !ratePct) return price;
+  const yearly = (price * ratePct) / 100;
+  return Math.max(0, Math.round((price - yearly * (daysBetween(bought) / 365)) * 100) / 100);
+}
+
+function ValueReadout({ price, rate, bought }: { price: string; rate: string; bought: string }) {
+  const p = parseFloat(price);
+  const r = parseFloat(rate) || 0;
+  if (!price || Number.isNaN(p)) {
+    return (
+      <p className="rounded-xl bg-gray-50 px-4 py-3 text-sm text-gray-600">
+        Enter the price paid to track what it is worth. Without it, the asset is left out of value totals.
+      </p>
+    );
+  }
+  const now = bookValue(p, r, bought);
+  const lost = p - now;
+  const pct = p > 0 ? Math.round((lost / p) * 100) : 0;
+  // The day straight-line depreciation reaches zero.
+  const zeroOn = bought && r > 0 ? new Date(new Date(bought).getTime() + (100 / r) * 365 * 86_400_000) : null;
+  const written = zeroOn && zeroOn.getTime() <= Date.now();
+
+  return (
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-xl bg-gray-50 px-4 py-4 sm:grid-cols-3">
+      <div>
+        <dt className="text-sm text-gray-500">Worth today</dt>
+        <dd className="tabular mt-0.5 text-lg font-semibold text-gray-900">{formatMoney(now)}</dd>
+      </div>
+      <div>
+        <dt className="text-sm text-gray-500">Lost so far</dt>
+        <dd className="tabular mt-0.5 text-[15px] text-gray-900">
+          {formatMoney(lost)} <span className="text-gray-500">({pct}%)</span>
+        </dd>
+      </div>
+      <div className="col-span-2 sm:col-span-1">
+        <dt className="text-sm text-gray-500">Written off</dt>
+        <dd className="mt-0.5 text-[15px] text-gray-900">
+          {!r ? "Never: it does not lose value" : !bought ? "Add the purchase date" : written ? `On ${formatDate(zeroOn)}` : formatDate(zeroOn)}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
+  // Hand-overs on this page update the asset without leaving it.
+  const [asset, setAsset] = useState<AssetLike>(initial);
+  const [notice, setNotice] = useState("");
   const isNew = asset._id === "new";
   const router = useRouter();
   const { user } = useAuth();
@@ -81,10 +130,7 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
     serialNumber: asset.serialNumber ?? "",
     assetTag: asset.assetTag ?? "",
     assetStatus: (asset.assetStatus ?? "ACTIVE") as AssetStatus,
-    isAssigned: asset.isAssigned ?? false,
-    assignedTo: personId(asset.assignedTo),
-    holderName: asset.holderName ?? "",
-    holderEmployeeCode: asset.holderEmployeeCode ?? "",
+    isAssigned: false,
     location: asset.location ?? "",
     department: ((asset.department ?? user?.department) || "IT") as Department,
     requisitionNo: asset.requisitionNo ?? "",
@@ -95,18 +141,21 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
     depreciationRate: asset.depreciationRate != null ? String(asset.depreciationRate) : "10",
     comments: asset.comments ?? "",
   });
-  const [users, setUsers] = useState<SimpleUser[]>([]);
+  const [holder, setHolder] = useState<HolderChoice>(null);
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [error, setError] = useState("");
 
+  // A hand-over or return can move the asset or change its condition.
   useEffect(() => {
-    if (!canEdit) return;
-    fetch("/api/users", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : { users: [] }))
-      .then((d) => setUsers(d.users || []))
-      .catch(() => setUsers([]));
-  }, [canEdit]);
+    setForm((f) => ({ ...f, location: asset.location ?? "", assetStatus: (asset.assetStatus ?? "ACTIVE") as AssetStatus }));
+  }, [asset.location, asset.assetStatus]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(""), 6000);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
@@ -114,8 +163,8 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (form.isAssigned && !form.assignedTo && !form.holderName.trim()) {
-      setError("Choose or type who the asset is handed to, or switch off “Handed to someone”.");
+    if (isNew && form.isAssigned && !isHolderChoiceComplete(holder)) {
+      setError("Choose who the asset is handed to, or switch off “Handed to someone”.");
       return;
     }
     setSaving(true);
@@ -126,15 +175,9 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
         credentials: "include",
         body: JSON.stringify({
           formData: {
-            ...form,
-            assignedTo: form.isAssigned ? form.assignedTo : "",
-            // An app account's name, or the name typed for someone without one.
-            holderName: !form.isAssigned
-              ? ""
-              : form.assignedTo
-                ? users.find((u) => u._id === form.assignedTo)?.name ?? form.holderName
-                : form.holderName.trim(),
-            holderEmployeeCode: form.isAssigned ? form.holderEmployeeCode.trim() : "",
+            ...(({ isAssigned, ...rest }) => rest)(form),
+            // Existing assets change hands through "Who has it", not this form.
+            ...(isNew && form.isAssigned ? holderChoicePayload(holder) : {}),
             assetPrice: parseFloat(form.assetPrice),
             depreciationRate: parseFloat(form.depreciationRate),
           },
@@ -232,6 +275,24 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
       {back}
       {header}
 
+      {!isNew && (
+        <div className="mb-4 space-y-3">
+          {notice && (
+            <p className="alert-success flex items-center gap-2" role="status">
+              <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
+              {notice}
+            </p>
+          )}
+          <AssetHolderPanel
+            asset={asset}
+            onChanged={(updated, message) => {
+              setAsset(updated);
+              setNotice(message);
+            }}
+          />
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-4">
         <Section title="What it is">
           <div>
@@ -280,18 +341,22 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
           </div>
         </Section>
 
-        <Section title="Where it is and who has it">
+        <Section title={isNew ? "Where it is and who has it" : "Where it is"}>
+          {isNew && (
           <div className="sm:col-span-2">
             <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-gray-200 px-4 py-3">
               <span>
                 <span className="block text-sm font-medium text-gray-900">Handed to someone</span>
-                <span className="block text-sm font-normal text-gray-500">Switch off when it goes back to the store.</span>
+                <span className="block text-sm font-normal text-gray-500">Leave off if it goes into the store first.</span>
               </span>
               <input
                 type="checkbox"
                 role="switch"
                 checked={form.isAssigned}
-                onChange={(e) => setForm((f) => ({ ...f, isAssigned: e.target.checked, assignedTo: e.target.checked ? f.assignedTo : "" }))}
+                onChange={(e) => {
+                  set("isAssigned", e.target.checked);
+                  if (!e.target.checked) setHolder(null);
+                }}
                 className="peer sr-only"
               />
               <span
@@ -300,30 +365,11 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
               />
             </label>
           </div>
-          {form.isAssigned && (
-            <div className="sm:col-span-2">
-              <label htmlFor="assignedTo">Handed to</label>
-              <select id="assignedTo" value={form.assignedTo} onChange={(e) => set("assignedTo", e.target.value)}>
-                <option value="">Someone without an app account</option>
-                {users.map((u) => (
-                  <option key={u._id} value={u._id}>
-                    {u.name}
-                  </option>
-                ))}
-              </select>
-            </div>
           )}
-          {form.isAssigned && !form.assignedTo && (
-            <>
-              <div>
-                <label htmlFor="holderName">Their name</label>
-                <input id="holderName" value={form.holderName} onChange={(e) => set("holderName", e.target.value)} required autoComplete="off" />
-              </div>
-              <div>
-                <label htmlFor="holderEmployeeCode">Employee code</label>
-                <input id="holderEmployeeCode" value={form.holderEmployeeCode} onChange={(e) => set("holderEmployeeCode", e.target.value)} placeholder="e.g. SS14" autoComplete="off" />
-              </div>
-            </>
+          {isNew && form.isAssigned && (
+            <div className="sm:col-span-2">
+              <EmployeePicker value={holder} onChange={setHolder} label="Handed to" />
+            </div>
           )}
           <div>
             <label htmlFor="location">Site or office</label>
@@ -351,7 +397,10 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
           </div>
         </Section>
 
-        <Section title="Purchase">
+        <Section title="Purchase and value">
+          <div className="sm:col-span-2">
+            <ValueReadout price={form.assetPrice} rate={form.depreciationRate} bought={form.purchaseDate} />
+          </div>
           <div>
             <label htmlFor="assetPrice">Price paid (AED)</label>
             <input
@@ -417,6 +466,12 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset }) => {
           </button>
         </div>
       </form>
+
+      {!isNew && (
+        <div className="mt-8">
+          <AssetHistory assetId={asset._id} refreshKey={`${asset.updatedAt}-${asset.holderName}-${asset.location}`} />
+        </div>
+      )}
 
       {!isNew && isAdmin && (
         <div className="mt-10 flex flex-col gap-3 border-t border-gray-200 pt-6 sm:flex-row sm:items-center sm:justify-between">

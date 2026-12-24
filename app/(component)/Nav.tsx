@@ -7,9 +7,11 @@ import { LogOut, Menu, Plus, X } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { initials } from "../libs/format";
 
-const LINKS = [
+const LINKS: { href: string; label: string; staffOnly?: boolean }[] = [
   { href: "/", label: "Tickets" },
   { href: "/assets", label: "Assets" },
+  { href: "/employees", label: "Employees", staffOnly: true },
+  { href: "/reports", label: "Reports", staffOnly: true },
 ];
 
 const ROLE_LABEL: Record<string, string> = {
@@ -67,6 +69,9 @@ const Nav: React.FC = () => {
     };
   }, [menuOpen, sheetOpen]);
 
+  const isStaff = user?.role === "admin" || user?.role === "engineer";
+  const links = LINKS.filter((l) => !l.staffOnly || isStaff);
+
   // Sign-in and sign-up pages carry their own brand.
   if (pathname === "/login" || pathname === "/register") return null;
 
@@ -91,7 +96,7 @@ const Nav: React.FC = () => {
 
         {isAuthenticated && (
           <nav className="hidden items-center gap-1 md:flex" aria-label="Main">
-            {LINKS.map((l) => {
+            {links.map((l) => {
               const active = isActive(pathname, l.href);
               return (
                 <Link
@@ -209,7 +214,7 @@ const Nav: React.FC = () => {
             </div>
 
             <nav className="mt-3 flex flex-col" aria-label="Main">
-              {LINKS.map((l) => {
+              {links.map((l) => {
                 const active = isActive(pathname, l.href);
                 return (
                   <Link
