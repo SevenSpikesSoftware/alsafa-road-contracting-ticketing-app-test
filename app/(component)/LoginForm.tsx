@@ -6,12 +6,6 @@ import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import AuthShell, { Mark } from "./AuthShell";
 
-const DEMO = [
-  { role: "Administrator", email: "Emmanuel.Lim@alsafa.com" },
-  { role: "Engineer", email: "engineer@alsafa.com" },
-  { role: "Staff member", email: "user@alsafa.com" },
-];
-
 const LoginForm: React.FC = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -100,34 +94,6 @@ const LoginForm: React.FC = () => {
           Create an account
         </Link>
       </p>
-
-      <details className="group mt-10 border-t border-gray-100 pt-6">
-        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium text-gray-700 marker:hidden">
-          Try a demo account
-          <span className="text-gray-400 transition-transform group-open:rotate-45" aria-hidden>
-            +
-          </span>
-        </summary>
-        <p className="mt-2 text-sm text-gray-500">Tap one to fill in the form. The password is password123.</p>
-        <ul className="mt-3 space-y-1">
-          {DEMO.map((d) => (
-            <li key={d.email}>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmail(d.email);
-                  setPassword("password123");
-                  setError("");
-                }}
-                className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors hover:bg-gray-50"
-              >
-                <span className="truncate text-sm text-gray-900">{d.email}</span>
-                <span className="shrink-0 text-xs text-gray-500">{d.role}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </details>
     </AuthShell>
   );
 };

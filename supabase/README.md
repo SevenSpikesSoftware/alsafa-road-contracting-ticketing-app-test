@@ -29,6 +29,7 @@ To load the demo data as well, run `npx supabase db push --include-seed`, or pas
 | `20261217…0100_it_asset_register` | IT register columns on `assets`, holder history (`asset_assignments`), `software_licenses`, raw import rows |
 | `20261217…0200_employees` | Staff directory (`employees`), auto-linking of holders, `employee_review`, `merge_employees()` |
 | `20261224…0100_asset_checkout_and_overview` | `checkout_asset()` / `checkin_asset()`, `employee_directory` view, `asset_overview()` for the asset dashboard |
+| `20261228…0100_explicit_api_grants` | Grants `authenticated` / `service_role` access to tables, views and sequences (hosted projects no longer do this by default; RLS still applies) |
 
 Triggers do the work that the Mongoose hooks used to do:
 
