@@ -19,7 +19,8 @@ const LoginForm: React.FC = () => {
     setLoading(true);
     setError("");
     const result = await login(email, password);
-    if (!result.success) setError(result.message || "That email and password did not match.");
+    if (!result.success)
+      setError(result.message || "That email and password did not match.");
     setLoading(false);
   };
 
@@ -27,9 +28,15 @@ const LoginForm: React.FC = () => {
     <AuthShell>
       <Mark className="lg:hidden" />
       <h1 className="display mt-6 text-3xl lg:mt-0">Sign in</h1>
-      <p className="mt-2 text-base text-gray-600">Use your Al Safa work email.</p>
+      <p className="mt-2 text-base text-gray-600">
+        Use your Seven Spikes work email or employee ID.
+      </p>
 
-      <form className="mt-8 space-y-5" onSubmit={handleSubmit} noValidate={false}>
+      <form
+        className="mt-8 space-y-5"
+        onSubmit={handleSubmit}
+        noValidate={false}
+      >
         {error && (
           <p className="alert-error" role="alert">
             {error}
@@ -47,7 +54,7 @@ const LoginForm: React.FC = () => {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="name@alsafa.com"
+            placeholder="name@sevenspikes.ae"
           />
         </div>
 
@@ -71,15 +78,26 @@ const LoginForm: React.FC = () => {
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
             >
-              {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
             </button>
           </div>
         </div>
 
-        <button type="submit" disabled={loading} className="btn h-12 w-full text-base">
+        <button
+          type="submit"
+          disabled={loading}
+          className="btn h-12 w-full text-base"
+        >
           {loading ? (
             <>
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden />
+              <span
+                className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white"
+                aria-hidden
+              />
               Signing in...
             </>
           ) : (
@@ -90,7 +108,10 @@ const LoginForm: React.FC = () => {
 
       <p className="mt-6 text-sm text-gray-600">
         New here?{" "}
-        <Link href="/register" className="font-medium text-blue-700 hover:underline">
+        <Link
+          href="/register"
+          className="font-medium text-blue-700 hover:underline"
+        >
           Create an account
         </Link>
       </p>
