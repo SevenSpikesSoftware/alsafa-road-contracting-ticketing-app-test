@@ -26,11 +26,16 @@ const RegisterPage = () => {
         body: JSON.stringify(form),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || "The account could not be created.");
+      if (!res.ok)
+        throw new Error(data.message || "The account could not be created.");
       setDone(true);
       setTimeout(() => router.push("/login"), 2500);
     } catch (err: any) {
-      setError(err.message === "Failed to fetch" ? "No connection. Check your network and try again." : err.message);
+      setError(
+        err.message === "Failed to fetch"
+          ? "No connection. Check your network and try again."
+          : err.message,
+      );
     } finally {
       setLoading(false);
     }
@@ -41,7 +46,8 @@ const RegisterPage = () => {
       <Mark className="lg:hidden" />
       <h1 className="display mt-6 text-3xl lg:mt-0">Create an account</h1>
       <p className="mt-2 text-base text-gray-600">
-        You can report problems straight away. An administrator can give you engineer access later.
+        You can report problems straight away. An administrator can give you
+        engineer access later.
       </p>
 
       {done ? (
@@ -62,7 +68,14 @@ const RegisterPage = () => {
           )}
           <div>
             <label htmlFor="name">Full name</label>
-            <input id="name" name="name" autoComplete="name" value={form.name} onChange={handleChange} required />
+            <input
+              id="name"
+              name="name"
+              autoComplete="name"
+              value={form.name}
+              onChange={handleChange}
+              required
+            />
           </div>
           <div>
             <label htmlFor="email">Work email</label>
@@ -72,7 +85,7 @@ const RegisterPage = () => {
               type="email"
               autoComplete="email"
               inputMode="email"
-              placeholder="name@alsafa.com"
+              placeholder="name@sevenspikes.ae"
               value={form.email}
               onChange={handleChange}
               required
@@ -92,7 +105,11 @@ const RegisterPage = () => {
             />
             <p className="hint">At least 6 characters.</p>
           </div>
-          <button type="submit" disabled={loading} className="btn h-12 w-full text-base">
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn h-12 w-full text-base"
+          >
             {loading ? "Creating account..." : "Create account"}
           </button>
         </form>
@@ -100,7 +117,10 @@ const RegisterPage = () => {
 
       <p className="mt-6 text-sm text-gray-600">
         Already have an account?{" "}
-        <Link href="/login" className="font-medium text-blue-700 hover:underline">
+        <Link
+          href="/login"
+          className="font-medium text-blue-700 hover:underline"
+        >
           Sign in
         </Link>
       </p>

@@ -18,8 +18,9 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: "Al Safa Ticketing",
-  description: "Report IT and site problems and follow them to done. Al Safa Road Contracting.",
+  title: "Seven Spikes IT Ticketing",
+  description:
+    "Report IT and site problems and follow them to done. Seven Spikes Group of Companies.",
 };
 
 interface RootLayoutProps {

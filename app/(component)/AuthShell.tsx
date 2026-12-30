@@ -12,24 +12,66 @@ function Road() {
     len *= 1.28;
   }
   return (
-    <svg viewBox="0 0 480 640" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden>
-      <path d="M234 360 L-60 640 M246 360 L540 640" stroke="white" strokeOpacity="0.35" strokeWidth="2" fill="none" />
+    <svg
+      viewBox="0 0 480 640"
+      preserveAspectRatio="xMidYMax slice"
+      className="absolute inset-0 h-full w-full"
+      aria-hidden
+    >
+      <path
+        d="M234 360 L-60 640 M246 360 L540 640"
+        stroke="white"
+        strokeOpacity="0.35"
+        strokeWidth="2"
+        fill="none"
+      />
       {dashes.map(([y0, l], i) => {
         const t = (y0 - 360) / 280;
         const w = 1.5 + t * 9;
-        return <rect key={i} x={240 - w / 2} y={y0} width={w} height={l} fill="white" fillOpacity={0.55} rx={w / 4} />;
+        return (
+          <rect
+            key={i}
+            x={240 - w / 2}
+            y={y0}
+            width={w}
+            height={l}
+            fill="white"
+            fillOpacity={0.55}
+            rx={w / 4}
+          />
+        );
       })}
-      <line x1="0" y1="360" x2="480" y2="360" stroke="white" strokeOpacity="0.15" />
+      <line
+        x1="0"
+        y1="360"
+        x2="480"
+        y2="360"
+        stroke="white"
+        strokeOpacity="0.15"
+      />
     </svg>
   );
 }
 
 export function Mark({ className = "" }: { className?: string }) {
   return (
-    <span className={`flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white ${className}`}>
+    <span
+      className={`flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white ${className}`}
+    >
       <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
-        <path d="M8 21 11 3h2l3 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-        <path d="M12 6.5v2.5M12 12v3M12 18v2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        <path
+          d="M8 21 11 3h2l3 18"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M12 6.5v2.5M12 12v3M12 18v2.5"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
       </svg>
     </span>
   );
@@ -45,16 +87,32 @@ export default function AuthShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15">
               <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden>
-                <path d="M8 21 11 3h2l3 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-                <path d="M12 6.5v2.5M12 12v3M12 18v2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                <path
+                  d="M8 21 11 3h2l3 18"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M12 6.5v2.5M12 12v3M12 18v2.5"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                />
               </svg>
             </span>
-            <span className="text-sm font-medium text-white/90">Al Safa Road Contracting</span>
+            <span className="text-sm font-medium text-white/90">
+              Seven Spikes Group of Companies
+            </span>
           </div>
           <div className="max-w-sm">
-            <p className="display text-4xl !text-white xl:text-5xl">Ticketing</p>
+            <p className="display text-4xl !text-white xl:text-5xl">
+              IT Ticketing
+            </p>
             <p className="mt-4 text-base leading-relaxed !text-white/80">
-              Report a broken laptop, a dead site connection or a safety problem, and follow it until it is fixed.
+              Report a broken laptop, a dead site connection or a safety
+              problem, and follow it until it is fixed.
             </p>
           </div>
         </div>
