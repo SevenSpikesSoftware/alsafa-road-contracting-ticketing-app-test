@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "../contexts/AuthContext";
 import { IRequisition, IRequisitionItem, RequisitionFormProps } from "../types";
+import LocationSelect from "./LocationSelect";
 
 const RequisitionForm: React.FC<RequisitionFormProps> = ({ requisition }) => {
   const { user } = useAuth();
@@ -13,7 +14,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ requisition }) => {
     subCategory: string;
     items: IRequisitionItem[];
     department: string;
-    office: string;
+    officeLocationId: string;
     justification: string;
     requiredDate: string;
     priority: string;
@@ -32,7 +33,7 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ requisition }) => {
       },
     ],
     department: user?.department || "ADMINISTRATION",
-    office: "MAIN_OFFICE",
+    officeLocationId: "",
     justification: "",
     requiredDate: "",
     priority: "NORMAL",
@@ -194,22 +195,15 @@ const RequisitionForm: React.FC<RequisitionFormProps> = ({ requisition }) => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label htmlFor="office-location" className="block text-sm font-medium text-gray-700 mb-2">
               Office Location *
             </label>
-            <select
-              value={formData.office}
-              onChange={(e) =>
-                setFormData({ ...formData, office: e.target.value })
-              }
-              className="w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+            <LocationSelect
+              id="office-location"
+              value={formData.officeLocationId}
+              onChange={(v) => setFormData({ ...formData, officeLocationId: v })}
               required
-            >
-              <option value="MAIN_OFFICE">Main Office</option>
-              <option value="WARSAN_3_SITE_OFFICE">Warsan 3 Site Office</option>
-              <option value="JORDAN_OFFICE">Jordan Office</option>
-              <option value="WAREHOUSE">Warehouse</option>
-            </select>
+            />
           </div>
 
           <div>

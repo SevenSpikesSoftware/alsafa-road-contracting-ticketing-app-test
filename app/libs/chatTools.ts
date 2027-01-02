@@ -58,7 +58,8 @@ function ageDays(iso: string) {
 }
 
 const TICKET_FIELDS = `id, title, description, category, priority, progress, status,
-  country, location, created_at, updated_at,
+  country, created_at, updated_at,
+  site:locations!tickets_location_id_fkey(name),
   creator:profiles!tickets_created_by_fkey(name),
   assignee:profiles!tickets_assigned_to_fkey(name)`;
 
@@ -72,7 +73,7 @@ function ticketSummary(r: Row, withDescription = false) {
     priority: `${r.priority} (${PRIORITY_LABEL[r.priority] ?? "?"})`,
     progress: `${r.progress}%`,
     category: r.category,
-    location: `${r.location}, ${r.country}`,
+    location: [nameOf(r.site), r.country].filter(Boolean).join(", "),
     createdBy: nameOf(r.creator),
     assignedTo: nameOf(r.assignee) ?? "Unassigned",
     createdAt: r.created_at,
@@ -243,8 +244,9 @@ export function createChatTools(supabase: SupabaseClient, userId: string) {
           .from("assets")
           .select(
             `id, asset_number, asset_tag, category, sub_category, brand, asset_model, asset_status,
-             serial_number, holder_name, location, department, asset_price, warranty_expiry,
-             assignee:profiles!assets_assigned_to_fkey(name)`,
+             serial_number, holder_name, department, asset_price, warranty_expiry,
+             assignee:profiles!assets_assigned_to_fkey(name),
+             site:locations!assets_location_id_fkey(name)`,
             { count: "exact" }
           )
           .eq("active", true)
@@ -266,7 +268,7 @@ export function createChatTools(supabase: SupabaseClient, userId: string) {
             item: [a.brand, a.asset_model].filter(Boolean).join(" ") || a.sub_category || a.category,
             category: a.category,
             status: a.asset_status,
-            location: a.location,
+            location: nameOf(a.site),
             department: a.department,
             assignedTo: a.holder_name ?? nameOf(a.assignee) ?? "Unassigned",
             priceAED: a.asset_price == null ? null : Number(a.asset_price),

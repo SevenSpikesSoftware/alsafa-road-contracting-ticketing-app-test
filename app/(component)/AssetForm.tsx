@@ -6,26 +6,44 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, CheckCircle2, Trash2 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { AssetCategory, AssetStatus, Department, IAsset } from "../types";
-import { ASSET_STATUS, AssetStatusBadge, assetName } from "./AssetTable";
+import { ASSET_STATUS, AssetStatusBadge, assetName, typeLabel } from "./AssetTable";
 import { daysBetween, formatDate, formatMoney, humanize, personName } from "../libs/format";
 import AssetHolderPanel from "./AssetHolderPanel";
 import AssetHistory from "./AssetHistory";
+import LocationSelect from "./LocationSelect";
+import { ASSET_FIELDS, FieldRule, ruleFor } from "../libs/assetFields";
+import { useAssetTypes } from "../libs/useAssetTypes";
 import EmployeePicker, { HolderChoice, holderChoicePayload, isHolderChoiceComplete } from "./EmployeePicker";
 
 type AssetLike = Partial<IAsset> & { _id: string };
 
-// Suggestions for the "Type" field; any text is accepted.
-const CATEGORIES: Record<AssetCategory, string[]> = {
-  CONSTRUCTION_EQUIPMENT: ["Excavator", "Bulldozer", "Crane", "Loader", "Grader", "Roller", "Paver"],
-  VEHICLES: ["Pickup", "Truck", "Car", "Van", "Bus", "Trailer"],
-  IT_EQUIPMENT: ["Laptop", "Desktop", "Monitor", "Printer", "Server", "Switch", "Router", "Access point", "Phone", "Tablet"],
-  OFFICE_FURNITURE: ["Desk", "Chair", "Cabinet", "Table", "Bookshelf"],
-  TOOLS: ["Drill", "Saw", "Grinder", "Wrench set", "Laser level"],
-  MACHINERY: ["Generator", "Compressor", "Welding machine", "Pump", "Concrete mixer"],
-  SAFETY_EQUIPMENT: ["Helmet", "Vest", "Harness", "Gas detector", "First aid kit"],
-  ELECTRICAL_EQUIPMENT: ["Transformer", "Cable", "Panel", "Meter", "Light tower"],
-  OTHER: [],
-};
+const CATEGORY_LIST: AssetCategory[] = [
+  "IT_EQUIPMENT",
+  "CONSTRUCTION_EQUIPMENT",
+  "VEHICLES",
+  "MACHINERY",
+  "TOOLS",
+  "ELECTRICAL_EQUIPMENT",
+  "SAFETY_EQUIPMENT",
+  "OFFICE_FURNITURE",
+  "OTHER",
+];
+
+const LABEL = Object.fromEntries(ASSET_FIELDS.map((f) => [f.key, f.label]));
+
+/** A field label; required fields get a marker screen readers skip (the input says required). */
+function FieldLabel({ htmlFor, children, required }: { htmlFor: string; children: React.ReactNode; required?: boolean }) {
+  return (
+    <label htmlFor={htmlFor}>
+      {children}
+      {required && (
+        <span className="ml-0.5 text-red-600" aria-hidden>
+          *
+        </span>
+      )}
+    </label>
+  );
+}
 
 const STATUSES = Object.keys(ASSET_STATUS) as AssetStatus[];
 
@@ -124,14 +142,23 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
 
   const [form, setForm] = useState({
     category: (asset.category ?? "") as AssetCategory | "",
-    subCategory: asset.subCategory ?? "",
+    assetTypeId: asset.assetTypeId ?? "",
     brand: asset.brand ?? "",
     assetModel: asset.assetModel ?? "",
     serialNumber: asset.serialNumber ?? "",
     assetTag: asset.assetTag ?? "",
+    secondaryAssetTag: asset.secondaryAssetTag ?? "",
+    processor: asset.processor ?? "",
+    storage: asset.storage ?? "",
+    memory: asset.memory ?? "",
+    imei: asset.imei ?? "",
+    ipAddress: asset.ipAddress ?? "",
+    simNumber: asset.simNumber ?? "",
+    ownership: (asset.ownership ?? "OWNED") as "OWNED" | "LEASED",
+    suppliedVia: asset.suppliedVia ?? "",
     assetStatus: (asset.assetStatus ?? "ACTIVE") as AssetStatus,
     isAssigned: false,
-    location: asset.location ?? "",
+    locationId: asset.locationId ?? "",
     department: ((asset.department ?? user?.department) || "IT") as Department,
     requisitionNo: asset.requisitionNo ?? "",
     lpo: asset.lpo ?? "",
@@ -148,8 +175,8 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
 
   // A hand-over or return can move the asset or change its condition.
   useEffect(() => {
-    setForm((f) => ({ ...f, location: asset.location ?? "", assetStatus: (asset.assetStatus ?? "ACTIVE") as AssetStatus }));
-  }, [asset.location, asset.assetStatus]);
+    setForm((f) => ({ ...f, locationId: asset.locationId ?? "", assetStatus: (asset.assetStatus ?? "ACTIVE") as AssetStatus }));
+  }, [asset.locationId, asset.assetStatus]);
 
   useEffect(() => {
     if (!notice) return;
@@ -159,6 +186,46 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
+
+  // The chosen type decides which fields show and which must be filled in.
+  const { types } = useAssetTypes();
+  const type = types?.find((t) => t._id === form.assetTypeId);
+  const rule = (key: string): FieldRule => ruleFor(type?.fieldRules, key);
+  const shows = (key: string) => rule(key) !== "hidden";
+  const needs = (key: string) => rule(key) === "required";
+  const typeOptions = (types ?? [])
+    .filter((t) => (t.active || t._id === form.assetTypeId) && (!form.category || t.category === form.category))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  const chooseCategory = (category: AssetCategory | "") =>
+    setForm((f) => ({
+      ...f,
+      category,
+      assetTypeId: types?.find((t) => t._id === f.assetTypeId)?.category === category ? f.assetTypeId : "",
+    }));
+
+  const chooseType = (id: string) => {
+    const t = types?.find((x) => x._id === id);
+    setForm((f) => ({ ...f, assetTypeId: id, category: t ? t.category : f.category }));
+  };
+
+  // A text field, shown or required as the type says.
+  const textField = (key: keyof typeof form, extra: React.InputHTMLAttributes<HTMLInputElement> = {}) =>
+    shows(key) ? (
+      <div key={key}>
+        <FieldLabel htmlFor={key} required={needs(key)}>
+          {LABEL[key]}
+        </FieldLabel>
+        <input
+          id={key}
+          value={form[key] as string}
+          onChange={(e) => set(key, e.target.value as never)}
+          required={needs(key)}
+          autoComplete="off"
+          {...extra}
+        />
+      </div>
+    ) : null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -175,11 +242,14 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
         credentials: "include",
         body: JSON.stringify({
           formData: {
-            ...(({ isAssigned, ...rest }) => rest)(form),
+            // Hidden fields are left out, so what is stored for them stays.
+            ...Object.fromEntries(
+              Object.entries(form).filter(([k]) => k !== "isAssigned" && !(k in LABEL && !shows(k)))
+            ),
             // Existing assets change hands through "Who has it", not this form.
             ...(isNew && form.isAssigned ? holderChoicePayload(holder) : {}),
-            assetPrice: parseFloat(form.assetPrice),
-            depreciationRate: parseFloat(form.depreciationRate),
+            ...(shows("assetPrice") ? { assetPrice: parseFloat(form.assetPrice) } : {}),
+            ...(shows("depreciationRate") ? { depreciationRate: parseFloat(form.depreciationRate) } : {}),
           },
         }),
       });
@@ -244,17 +314,20 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
         {header}
         <div className="surface p-5 sm:p-6">
           <dl className="grid gap-5 sm:grid-cols-2">
-            <Fact label="Type" value={humanize(asset.subCategory || asset.category)} />
-            <Fact label="Serial number" value={asset.serialNumber} />
+            <Fact label="Type" value={asset.subCategory ? typeLabel(asset.subCategory) : humanize(asset.category)} />
+            {shows("serialNumber") && <Fact label="Serial number" value={asset.serialNumber} />}
             <Fact label="With" value={asset.holderName || (asset.assignedTo ? personName(asset.assignedTo) : "In store")} />
             <Fact label="Since" value={formatDate(asset.assignedDate)} />
             <Fact label="Site" value={asset.location} />
             <Fact label="Department" value={humanize(asset.department)} />
-            <Fact label="Asset tag" value={asset.assetTag} />
-            <Fact label="Specs" value={[asset.processor, asset.storage, asset.memory].filter(Boolean).join(" / ")} />
-            <Fact label="IMEI" value={asset.imei} />
-            <Fact label="Warranty ends" value={formatDate(asset.warrantyExpiry)} />
-            <Fact label="Notes" value={asset.comments} />
+            {shows("assetTag") && <Fact label="Asset tag" value={asset.assetTag} />}
+            {(["processor", "storage", "memory", "imei", "ipAddress", "simNumber"] as const)
+              .filter(shows)
+              .map((k) => (
+                <Fact key={k} label={LABEL[k]} value={asset[k]} />
+              ))}
+            {shows("warrantyExpiry") && <Fact label="Warranty ends" value={formatDate(asset.warrantyExpiry)} />}
+            {shows("comments") && <Fact label="Notes" value={asset.comments} />}
           </dl>
         </div>
         <p className="mt-4 text-sm text-gray-500">
@@ -267,8 +340,6 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
       </div>
     );
   }
-
-  const suggestions = form.category ? CATEGORIES[form.category] : [];
 
   return (
     <div className="page-narrow">
@@ -296,10 +367,12 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
       <form onSubmit={handleSubmit} className="space-y-4">
         <Section title="What it is">
           <div>
-            <label htmlFor="category">Category</label>
-            <select id="category" value={form.category} onChange={(e) => set("category", e.target.value as AssetCategory)} required>
+            <FieldLabel htmlFor="category" required>
+              Category
+            </FieldLabel>
+            <select id="category" value={form.category} onChange={(e) => chooseCategory(e.target.value as AssetCategory | "")} required>
               <option value="">Choose a category</option>
-              {Object.keys(CATEGORIES).map((c) => (
+              {CATEGORY_LIST.map((c) => (
                 <option key={c} value={c}>
                   {humanize(c)}
                 </option>
@@ -307,39 +380,50 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
             </select>
           </div>
           <div>
-            <label htmlFor="subCategory">Type</label>
-            <input
-              id="subCategory"
-              list="asset-types"
-              value={form.subCategory}
-              onChange={(e) => set("subCategory", e.target.value)}
-              placeholder="e.g. Laptop"
-              required
-              autoComplete="off"
-            />
-            <datalist id="asset-types">
-              {suggestions.map((s) => (
-                <option key={s} value={s} />
+            <div className="flex items-baseline justify-between gap-2">
+              <FieldLabel htmlFor="assetTypeId" required>
+                Type
+              </FieldLabel>
+              {isAdmin && (
+                <Link
+                  href={form.assetTypeId ? `/asset-types?type=${form.assetTypeId}` : "/asset-types"}
+                  className="text-xs font-medium text-blue-700 hover:underline"
+                >
+                  {form.assetTypeId ? "Change its fields" : "Manage types"}
+                </Link>
+              )}
+            </div>
+            <select id="assetTypeId" value={form.assetTypeId} onChange={(e) => chooseType(e.target.value)} required disabled={!types}>
+              <option value="">{!types ? asset.subCategory || "Loading types..." : "Choose a type"}</option>
+              {typeOptions.map((t) => (
+                <option key={t._id} value={t._id}>
+                  {t.name}
+                  {!t.active ? " (no longer offered)" : ""}
+                  {!form.category ? ` · ${humanize(t.category)}` : ""}
+                </option>
               ))}
-            </datalist>
+            </select>
+            {types && form.category && typeOptions.length === 0 && (
+              <p className="hint">No types in this category yet. An admin can add one under Asset types.</p>
+            )}
           </div>
-          <div>
-            <label htmlFor="brand">Brand</label>
-            <input id="brand" value={form.brand} onChange={(e) => set("brand", e.target.value)} placeholder="e.g. Dell" />
-          </div>
-          <div>
-            <label htmlFor="assetModel">Model</label>
-            <input id="assetModel" value={form.assetModel} onChange={(e) => set("assetModel", e.target.value)} placeholder="e.g. Latitude 5440" />
-          </div>
-          <div>
-            <label htmlFor="serialNumber">Serial number</label>
-            <input id="serialNumber" value={form.serialNumber} onChange={(e) => set("serialNumber", e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="assetTag">Asset tag</label>
-            <input id="assetTag" value={form.assetTag} onChange={(e) => set("assetTag", e.target.value)} placeholder="e.g. SRC/IT/L/001" autoComplete="off" />
-          </div>
+          {textField("brand", { placeholder: "e.g. Dell" })}
+          {textField("assetModel", { placeholder: "e.g. Latitude 5440" })}
+          {textField("serialNumber")}
+          {textField("assetTag", { placeholder: "e.g. SRC/IT/L/001" })}
+          {textField("secondaryAssetTag")}
         </Section>
+
+        {(["processor", "storage", "memory", "imei", "ipAddress", "simNumber"] as const).some(shows) && (
+          <Section title="Specs and connectivity">
+            {textField("processor", { placeholder: "e.g. Intel Core i7" })}
+            {textField("storage", { placeholder: "e.g. 512GB SSD" })}
+            {textField("memory", { placeholder: "e.g. 16GB" })}
+            {textField("imei", { inputMode: "numeric", placeholder: "14 to 16 digits" })}
+            {textField("ipAddress", { inputMode: "decimal", placeholder: "e.g. 192.168.1.20" })}
+            {textField("simNumber")}
+          </Section>
+        )}
 
         <Section title={isNew ? "Where it is and who has it" : "Where it is"}>
           {isNew && (
@@ -373,7 +457,7 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
           )}
           <div>
             <label htmlFor="location">Site or office</label>
-            <input id="location" value={form.location} onChange={(e) => set("location", e.target.value)} placeholder="e.g. Main Office - Al Quoz" />
+            <LocationSelect id="location" value={form.locationId} onChange={(v) => set("locationId", v)} currentName={asset.location} emptyLabel="Not recorded" />
           </div>
           <div>
             <label htmlFor="department">Department</label>
@@ -398,11 +482,26 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
         </Section>
 
         <Section title="Purchase and value">
-          <div className="sm:col-span-2">
-            <ValueReadout price={form.assetPrice} rate={form.depreciationRate} bought={form.purchaseDate} />
-          </div>
+          {shows("assetPrice") && (
+            <div className="sm:col-span-2">
+              <ValueReadout price={form.assetPrice} rate={form.depreciationRate} bought={form.purchaseDate} />
+            </div>
+          )}
+          {shows("ownership") && (
+            <div>
+              <FieldLabel htmlFor="ownership" required={needs("ownership")}>
+                {LABEL.ownership}
+              </FieldLabel>
+              <select id="ownership" value={form.ownership} onChange={(e) => set("ownership", e.target.value as "OWNED" | "LEASED")}>
+                <option value="OWNED">Owned</option>
+                <option value="LEASED">Leased</option>
+              </select>
+            </div>
+          )}
+          {textField("suppliedVia", { placeholder: "e.g. Etisalat, petty cash" })}
+          {shows("assetPrice") && (
           <div>
-            <label htmlFor="assetPrice">Price paid (AED)</label>
+            <FieldLabel htmlFor="assetPrice" required={needs("assetPrice")}>Price paid (AED)</FieldLabel>
             <input
               id="assetPrice"
               type="number"
@@ -411,10 +510,13 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
               step="0.01"
               value={form.assetPrice}
               onChange={(e) => set("assetPrice", e.target.value)}
+              required={needs("assetPrice")}
             />
           </div>
+          )}
+          {shows("depreciationRate") && (
           <div>
-            <label htmlFor="depreciationRate">Loses value each year (%)</label>
+            <FieldLabel htmlFor="depreciationRate" required={needs("depreciationRate")}>Loses value each year (%)</FieldLabel>
             <input
               id="depreciationRate"
               type="number"
@@ -424,31 +526,32 @@ const AssetForm: React.FC<{ asset: AssetLike }> = ({ asset: initial }) => {
               step="0.1"
               value={form.depreciationRate}
               onChange={(e) => set("depreciationRate", e.target.value)}
+              required={needs("depreciationRate")}
             />
           </div>
-          <div>
-            <label htmlFor="purchaseDate">Bought on</label>
-            <input id="purchaseDate" type="date" value={form.purchaseDate} onChange={(e) => set("purchaseDate", e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="warrantyExpiry">Warranty ends</label>
-            <input id="warrantyExpiry" type="date" value={form.warrantyExpiry} onChange={(e) => set("warrantyExpiry", e.target.value)} />
-          </div>
-          <div>
-            <label htmlFor="requisitionNo">Requisition number</label>
-            <input id="requisitionNo" value={form.requisitionNo} onChange={(e) => set("requisitionNo", e.target.value)} placeholder="e.g. REQ-2026-000004" />
-          </div>
-          <div>
-            <label htmlFor="lpo">Purchase order (LPO)</label>
-            <input id="lpo" value={form.lpo} onChange={(e) => set("lpo", e.target.value)} placeholder="e.g. PO-2026-000002" />
-          </div>
-          <div className="sm:col-span-2">
-            <div className="flex items-baseline justify-between">
-              <label htmlFor="comments">Notes</label>
-              <span className="tabular text-xs text-gray-400">{form.comments.length}/500</span>
+          )}
+          {textField("purchaseDate", { type: "date" })}
+          {textField("warrantyExpiry", { type: "date" })}
+          {textField("requisitionNo", { placeholder: "e.g. REQ-2026-000004" })}
+          {textField("lpo", { placeholder: "e.g. PO-2026-000002" })}
+          {shows("comments") && (
+            <div className="sm:col-span-2">
+              <div className="flex items-baseline justify-between">
+                <FieldLabel htmlFor="comments" required={needs("comments")}>
+                  Notes
+                </FieldLabel>
+                <span className="tabular text-xs text-gray-400">{form.comments.length}/500</span>
+              </div>
+              <textarea
+                id="comments"
+                rows={3}
+                maxLength={500}
+                value={form.comments}
+                onChange={(e) => set("comments", e.target.value)}
+                required={needs("comments")}
+              />
             </div>
-            <textarea id="comments" rows={3} maxLength={500} value={form.comments} onChange={(e) => set("comments", e.target.value)} />
-          </div>
+          )}
         </Section>
 
         {error && (

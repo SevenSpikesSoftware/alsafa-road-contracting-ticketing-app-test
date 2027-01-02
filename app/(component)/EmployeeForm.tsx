@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { IEmployee } from "../types";
+import LocationSelect from "./LocationSelect";
 
 interface LoginOption {
   _id: string;
@@ -53,7 +54,7 @@ const EmployeeForm: React.FC<{
     fullName: employee?.fullName ?? "",
     employeeCode: employee?.employeeCode ?? "",
     designation: employee?.designation ?? "",
-    location: employee?.location ?? "",
+    locationId: employee?.locationId ?? "",
     isShared: employee?.isShared ?? false,
     active: employee?.active ?? true,
     notes: employee?.notes ?? "",
@@ -121,7 +122,7 @@ const EmployeeForm: React.FC<{
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="emp-location">Usual site</label>
-          <input id="emp-location" value={form.location} onChange={(e) => set("location", e.target.value)} placeholder="e.g. Site A" autoComplete="off" />
+          <LocationSelect id="emp-location" value={form.locationId} onChange={(v) => set("locationId", v)} currentName={employee?.location} emptyLabel="Not set" />
         </div>
         {isAdmin && (
           <div className="sm:col-span-2">

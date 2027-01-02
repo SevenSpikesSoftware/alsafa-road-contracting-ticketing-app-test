@@ -30,6 +30,9 @@ To load the demo data as well, run `npx supabase db push --include-seed`, or pas
 | `20261217…0200_employees` | Staff directory (`employees`), auto-linking of holders, `employee_review`, `merge_employees()` |
 | `20261224…0100_asset_checkout_and_overview` | `checkout_asset()` / `checkin_asset()`, `employee_directory` view, `asset_overview()` for the asset dashboard |
 | `20261228…0100_explicit_api_grants` | Grants `authenticated` / `service_role` access to tables, views and sequences (hosted projects no longer do this by default; RLS still applies) |
+| `20261230…0100_locations` | `locations` table behind the Site dropdowns; everyone signed in reads it, admins change it (hide a site with `active = false`) |
+| `20261231…0100_location_links` | Site columns on tickets, assets, employees, asset history, requisitions and POs become `location_id` links to `locations`; old text matched by name, unmatched text kept as hidden locations; `office_location` enum dropped |
+| `20270102…0100_asset_types` | `asset_types` (name, category, `field_rules`: hidden / optional / required per asset field); `assets.asset_type_id`, with `sub_category` and `category` kept in step by trigger; admins manage it on the Asset types page |
 
 Triggers do the work that the Mongoose hooks used to do:
 

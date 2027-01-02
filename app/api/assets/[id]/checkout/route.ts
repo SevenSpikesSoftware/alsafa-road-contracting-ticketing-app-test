@@ -10,7 +10,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 /**
  * Hands the asset to someone, or from one person to another.
  * Body: { employeeId } for someone in the directory, or { holderName,
- * employeeCode } for someone new; plus optional { location, date, notes }.
+ * employeeCode } for someone new; plus optional { locationId, date, notes }.
  * checkout_asset() records the hand-over in the asset's history.
  */
 export async function POST(req: NextRequest, { params }: Params) {
@@ -36,7 +36,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       p_employee_id: employeeId,
       p_holder_name: employeeId ? null : holderName,
       p_employee_code: employeeId ? null : body.employeeCode || null,
-      p_location: body.location || null,
+      p_location_id: body.locationId || null,
       p_on: body.date || null,
       p_notes: body.notes || null,
     });

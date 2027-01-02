@@ -9,7 +9,7 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Takes the asset back into the store.
- * Body (all optional): { location, status, date, notes }. status records the
+ * Body (all optional): { locationId, status, date, notes }. status records the
  * condition it came back in, e.g. DAMAGED.
  */
 export async function POST(req: NextRequest, { params }: Params) {
@@ -27,7 +27,7 @@ export async function POST(req: NextRequest, { params }: Params) {
 
     const { error } = await auth.supabase.rpc("checkin_asset", {
       p_asset_id: id,
-      p_location: body.location || null,
+      p_location_id: body.locationId || null,
       p_status: body.status || null,
       p_on: body.date || null,
       p_notes: body.notes || null,

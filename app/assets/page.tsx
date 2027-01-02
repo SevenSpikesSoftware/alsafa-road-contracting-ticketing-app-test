@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BarChart3, Plus } from "lucide-react";
+import { BarChart3, Plus, SlidersHorizontal } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import AssetTable from "../(component)/AssetTable";
 import { ErrorPanel, PageHeader, PageLoader } from "../(component)/ui";
@@ -86,6 +86,12 @@ const AssetsPage: React.FC = () => {
         action={
           isStaff && (
             <>
+              {user?.role === "admin" && (
+                <Link href="/asset-types" className="btn-secondary flex-1 sm:flex-none">
+                  <SlidersHorizontal className="h-4 w-4" aria-hidden />
+                  Types and fields
+                </Link>
+              )}
               <Link href="/reports" className="btn-secondary flex-1 sm:flex-none">
                 <BarChart3 className="h-4 w-4" aria-hidden />
                 Overview

@@ -12,6 +12,7 @@ import EmployeePicker, {
   isHolderChoiceComplete,
 } from "./EmployeePicker";
 import { formatDate, personName, todayInput } from "../libs/format";
+import LocationSelect from "./LocationSelect";
 
 type AssetLike = Partial<IAsset> & { _id: string };
 type Mode = "idle" | "out" | "back";
@@ -31,7 +32,7 @@ const AssetHolderPanel: React.FC<{
   const [mode, setMode] = useState<Mode>("idle");
   const [holder, setHolder] = useState<HolderChoice>(null);
   const [date, setDate] = useState(todayInput());
-  const [location, setLocation] = useState("");
+  const [locationId, setLocationId] = useState("");
   const [condition, setCondition] = useState<AssetStatus | "">("");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
@@ -44,7 +45,7 @@ const AssetHolderPanel: React.FC<{
     setMode(m);
     setHolder(null);
     setDate(todayInput());
-    setLocation(asset.location ?? "");
+    setLocationId(asset.locationId ?? "");
     setCondition("");
     setNotes("");
     setError("");
@@ -66,7 +67,7 @@ const AssetHolderPanel: React.FC<{
         body: JSON.stringify({
           ...(mode === "out" ? holderChoicePayload(holder) : { status: condition || null }),
           date,
-          location: location.trim() !== (asset.location ?? "") ? location.trim() : null,
+          locationId: locationId && locationId !== asset.locationId ? locationId : null,
           notes: notes.trim() || null,
         }),
       });
@@ -182,12 +183,12 @@ const AssetHolderPanel: React.FC<{
             </div>
             <div>
               <label htmlFor="move-location">{mode === "out" ? "Site it goes to" : "Kept at"}</label>
-              <input
+              <LocationSelect
                 id="move-location"
-                value={location}
-                onChange={(e) => setLocation(e.target.value)}
-                placeholder="e.g. Site A"
-                autoComplete="off"
+                value={locationId}
+                onChange={setLocationId}
+                currentName={asset.location}
+                emptyLabel={asset.location ? "Keep where it is" : "Not recorded"}
               />
             </div>
             {mode === "back" && (

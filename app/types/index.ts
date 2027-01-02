@@ -28,6 +28,7 @@ export interface ITicket {
   status: "Not Started" | "In Progress" | "Completed";
   country: string;
   location: string;
+  locationId: string | null;
   createdBy: IUser | string;
   assignedTo?: IUser | string;
   active: boolean;
@@ -80,6 +81,18 @@ export type Department =
   | "SAFETY"
   | "MAINTENANCE";
 
+/** A type of asset (Laptop, Phone...) and which fields it asks for. */
+export interface IAssetType {
+  _id: string;
+  name: string;
+  category: AssetCategory;
+  active: boolean;
+  sortOrder: number;
+  /** Database column -> rule; missing columns use the default in assetFields.ts */
+  fieldRules: Record<string, "hidden" | "optional" | "required">;
+  assetCount: number;
+}
+
 export interface IAsset {
   _id: string;
   assetNumber: string;
@@ -87,7 +100,9 @@ export interface IAsset {
   assetTag?: string;
   secondaryAssetTag?: string;
   category: AssetCategory;
+  /** The type's name, kept in step with assetTypeId by the database */
   subCategory?: string;
+  assetTypeId?: string | null;
   requisitionNo: string;
   lpo: string;
   assetStatus: AssetStatus;
@@ -116,6 +131,7 @@ export interface IAsset {
   purchaseDate?: Date;
   warrantyExpiry?: Date;
   location: string;
+  locationId: string | null;
   department: Department;
   depreciationRate: number;
   currentValue: number | null;
@@ -154,6 +170,7 @@ export interface IEmployee {
   otherNames: string[];
   designation: string;
   location: string;
+  locationId: string | null;
   /** A team, consultant, client or store rather than one person */
   isShared: boolean;
   profileId: string | null;
@@ -175,6 +192,7 @@ export interface IAssetMove {
   employeeCode: string;
   employeeId: string | null;
   location: string;
+  locationId: string | null;
   notes: string;
   startedOn: string | null;
   endedOn: string | null;
@@ -308,6 +326,7 @@ export interface IRequisition {
     | "COMPLETED";
   priority: "LOW" | "NORMAL" | "HIGH" | "URGENT" | "EMERGENCY";
   office: string;
+  officeLocationId: string | null;
   justification: string;
   requiredDate: string;
   createdAt: string;
