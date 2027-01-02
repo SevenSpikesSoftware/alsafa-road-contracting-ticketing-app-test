@@ -79,105 +79,118 @@ update public.profiles set active = false
 where id = 'a0000000-0000-4000-8000-000000000012';
 
 -- -----------------------------------------------------------------------------
+-- Sites (demo). Records below find them by name with location_id_for().
+-- -----------------------------------------------------------------------------
+insert into public.locations (name, country, sort_order) values
+  ('Main Office - Al Quoz', 'UAE', 10),
+  ('IT Store - Main Office', 'UAE', 11),
+  ('Warsan 3 Site Office', 'UAE', 20),
+  ('Site Office 1 - Dubai South', 'UAE', 30),
+  ('Site Office 2 - Hatta Road', 'UAE', 31),
+  ('Al Khawaneej Road Project', 'UAE', 40),
+  ('Warehouse - Jebel Ali', 'UAE', 50),
+  ('Jordan Office - Amman', 'Jordan', 10);
+
+-- -----------------------------------------------------------------------------
 -- 2. Tickets
 -- -----------------------------------------------------------------------------
 insert into public.tickets
-  (title, description, category, priority, progress, status, country, location,
+  (title, description, category, priority, progress, status, country, location_id,
    created_by, assigned_to, created_at, updated_at)
 values
   ('Laptop not powering on',
    'My HP EliteBook will not turn on even when plugged in. The charging light blinks amber three times.',
-   'Hardware Problem', 4, 60, 'In Progress', 'UAE', 'Main Office - Al Quoz',
+   'Hardware Problem', 4, 60, 'In Progress', 'UAE', public.location_id_for('Main Office - Al Quoz', 'UAE'),
    'a0000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000004',
    now() - interval '6 days', now() - interval '1 day'),
 
   ('Outlook keeps asking for password',
    'Since this morning Outlook prompts for my password every few minutes and will not sync.',
-   'Software Issue', 3, 100, 'Completed', 'UAE', 'Main Office - Al Quoz',
+   'Software Issue', 3, 100, 'Completed', 'UAE', public.location_id_for('Main Office - Al Quoz', 'UAE'),
    'a0000000-0000-4000-8000-000000000009', 'a0000000-0000-4000-8000-000000000004',
    now() - interval '21 days', now() - interval '20 days'),
 
   ('No internet at Warsan 3 site office',
    'The whole site office has lost internet. The router shows a red WAN light. About 15 people are affected.',
-   'Network Issue', 5, 30, 'In Progress', 'UAE', 'Warsan 3 Site Office',
+   'Network Issue', 5, 30, 'In Progress', 'UAE', public.location_id_for('Warsan 3 Site Office', 'UAE'),
    'a0000000-0000-4000-8000-000000000010', 'a0000000-0000-4000-8000-000000000004',
    now() - interval '1 day', now() - interval '3 hours'),
 
   ('Pothole repair request - Al Khawaneej Road',
    'Large pothole on the eastbound lane near chainage 4+200. Needs patching before the night shift paving.',
-   'Road Construction', 4, 0, 'Not Started', 'UAE', 'Al Khawaneej Road Project',
+   'Road Construction', 4, 0, 'Not Started', 'UAE', public.location_id_for('Al Khawaneej Road Project', 'UAE'),
    'a0000000-0000-4000-8000-000000000010', null,
    now() - interval '2 days', now() - interval '2 days'),
 
   ('Excavator hydraulic leak',
    'CAT 320 excavator leaking hydraulic oil from the boom cylinder. Machine parked and tagged out.',
-   'Equipment Maintenance', 5, 45, 'In Progress', 'UAE', 'Site Office 1 - Dubai South',
+   'Equipment Maintenance', 5, 45, 'In Progress', 'UAE', public.location_id_for('Site Office 1 - Dubai South', 'UAE'),
    'a0000000-0000-4000-8000-000000000006', 'a0000000-0000-4000-8000-000000000006',
    now() - interval '4 days', now() - interval '1 day'),
 
   ('Missing barricades at work zone 3',
    'Two water-filled barriers are missing at the lane closure on work zone 3. Traffic is getting too close to the crew.',
-   'Safety Issue', 5, 100, 'Completed', 'UAE', 'Al Khawaneej Road Project',
+   'Safety Issue', 5, 100, 'Completed', 'UAE', public.location_id_for('Al Khawaneej Road Project', 'UAE'),
    'a0000000-0000-4000-8000-000000000011', 'a0000000-0000-4000-8000-000000000005',
    now() - interval '10 days', now() - interval '9 days'),
 
   ('Printer jam on 2nd floor',
    'The Canon printer near finance keeps jamming on A4 paper from tray 2.',
-   'Hardware Problem', 2, 0, 'Not Started', 'UAE', 'Main Office - Al Quoz',
+   'Hardware Problem', 2, 0, 'Not Started', 'UAE', public.location_id_for('Main Office - Al Quoz', 'UAE'),
    'a0000000-0000-4000-8000-000000000009', null,
    now() - interval '3 hours', now() - interval '3 hours'),
 
   ('AutoCAD license expired',
    'AutoCAD says my license has expired. I need it to finish the drainage drawings for Monday.',
-   'Software Issue', 4, 20, 'In Progress', 'UAE', 'Site Office 1 - Dubai South',
+   'Software Issue', 4, 20, 'In Progress', 'UAE', public.location_id_for('Site Office 1 - Dubai South', 'UAE'),
    'a0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000004',
    now() - interval '3 days', now() - interval '2 days'),
 
   ('VPN not connecting from Jordan office',
    'FortiClient VPN fails with "credential or SSL VPN configuration is wrong" from the Amman office.',
-   'Network Issue', 3, 100, 'Completed', 'Jordan', 'Jordan Office - Amman',
+   'Network Issue', 3, 100, 'Completed', 'Jordan', public.location_id_for('Jordan Office - Amman', 'Jordan'),
    'a0000000-0000-4000-8000-000000000008', 'a0000000-0000-4000-8000-000000000004',
    now() - interval '35 days', now() - interval '33 days'),
 
   ('Request for second monitor',
    'Requesting a second monitor to work on quantity take-off spreadsheets more efficiently.',
-   'Hardware Problem', 1, 0, 'Not Started', 'UAE', 'Main Office - Al Quoz',
+   'Hardware Problem', 1, 0, 'Not Started', 'UAE', public.location_id_for('Main Office - Al Quoz', 'UAE'),
    'a0000000-0000-4000-8000-000000000007', null,
    now() - interval '8 days', now() - interval '8 days'),
 
   ('Road roller vibration fault',
    'Bomag roller vibration mode cuts out after 10 minutes. Error code E-217 on the display.',
-   'Equipment Maintenance', 3, 75, 'In Progress', 'UAE', 'Warsan 3 Site Office',
+   'Equipment Maintenance', 3, 75, 'In Progress', 'UAE', public.location_id_for('Warsan 3 Site Office', 'UAE'),
    'a0000000-0000-4000-8000-000000000010', 'a0000000-0000-4000-8000-000000000006',
    now() - interval '12 days', now() - interval '2 days'),
 
   ('Fire extinguishers due for inspection',
    'Twelve extinguishers in the warehouse are past their inspection date.',
-   'Safety Issue', 3, 0, 'Not Started', 'UAE', 'Warehouse - Jebel Ali',
+   'Safety Issue', 3, 0, 'Not Started', 'UAE', public.location_id_for('Warehouse - Jebel Ali', 'UAE'),
    'a0000000-0000-4000-8000-000000000011', 'a0000000-0000-4000-8000-000000000005',
    now() - interval '5 days', now() - interval '5 days'),
 
   ('Shared drive access for new hire',
    'Please give the new QS engineer access to \\fileserver\projects\khawaneej.',
-   'Software Issue', 2, 100, 'Completed', 'UAE', 'Main Office - Al Quoz',
+   'Software Issue', 2, 100, 'Completed', 'UAE', public.location_id_for('Main Office - Al Quoz', 'UAE'),
    'a0000000-0000-4000-8000-000000000010', 'a0000000-0000-4000-8000-000000000004',
    now() - interval '45 days', now() - interval '44 days'),
 
   ('Wi-Fi drops in meeting room B',
    'Wi-Fi disconnects during video calls in meeting room B. Other rooms are fine.',
-   'Network Issue', 2, 10, 'In Progress', 'UAE', 'Main Office - Al Quoz',
+   'Network Issue', 2, 10, 'In Progress', 'UAE', public.location_id_for('Main Office - Al Quoz', 'UAE'),
    'a0000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000004',
    now() - interval '7 days', now() - interval '6 days'),
 
   ('Asphalt plant temperature sensor',
    'Temperature readout on the mixing drum is fluctuating by 20°C. Needs calibration.',
-   'Other', 3, 0, 'Not Started', 'UAE', 'Site Office 2 - Hatta Road',
+   'Other', 3, 0, 'Not Started', 'UAE', public.location_id_for('Site Office 2 - Hatta Road', 'UAE'),
    'a0000000-0000-4000-8000-000000000005', null,
    now() - interval '1 day', now() - interval '1 day'),
 
   ('Old ticket from deactivated user',
    'Desk phone not working. (Raised before the employee left the company.)',
-   'Hardware Problem', 1, 0, 'Not Started', 'UAE', 'Warehouse - Jebel Ali',
+   'Hardware Problem', 1, 0, 'Not Started', 'UAE', public.location_id_for('Warehouse - Jebel Ali', 'UAE'),
    'a0000000-0000-4000-8000-000000000012', null,
    now() - interval '60 days', now() - interval '60 days');
 
@@ -333,90 +346,90 @@ cross join (values
 -- -----------------------------------------------------------------------------
 insert into public.requisitions
   (id, category, sub_category, currency, budget_code, cost_center, requested_by,
-   office, delivery_location, status, priority, justification, comments,
+   office_location_id, delivery_location_id, status, priority, justification, comments,
    requested_date, required_date, approved_date, completed_date, supplier_id,
    active, created_at, updated_at)
 values
   -- R1: completed IT hardware purchase -> PO-1 -> assets
   ('d0000000-0000-4000-8000-000000000001', 'HARDWARE', 'MONITOR', 'AED', 'IT-OPEX-2026', 'CC-1100',
-   'a0000000-0000-4000-8000-000000000008', 'MAIN_OFFICE', 'IT store room, Main Office',
+   'a0000000-0000-4000-8000-000000000008', public.location_id_for('Main Office - Al Quoz'), public.location_id_for('IT Store - Main Office'),
    'COMPLETED', 'NORMAL', 'Replace ageing 22" monitors in the estimation team with 27" 4K displays.', null,
    now() - interval '90 days', (current_date - interval '60 days')::date, now() - interval '85 days', now() - interval '62 days',
    'b0000000-0000-4000-8000-000000000001', true, now() - interval '90 days', now() - interval '62 days'),
 
   -- R2: laptops, PO issued and acknowledged by supplier
   ('d0000000-0000-4000-8000-000000000002', 'HARDWARE', 'COMPUTERS', 'AED', 'OPS-FLEET-2026', 'CC-3100',
-   'a0000000-0000-4000-8000-000000000007', 'MAIN_OFFICE', null,
+   'a0000000-0000-4000-8000-000000000007', public.location_id_for('Main Office - Al Quoz'), null,
    'PO_ISSUED', 'HIGH', 'Laptops for three new operations planners joining next month.', null,
    now() - interval '25 days', (current_date + interval '10 days')::date, now() - interval '18 days', null,
    'b0000000-0000-4000-8000-000000000001', true, now() - interval '25 days', now() - interval '12 days'),
 
   -- R3: approved survey instrument, waiting for procurement
   ('d0000000-0000-4000-8000-000000000003', 'EQUIPMENT', 'TOOLS', 'AED', 'ENG-CAPEX-2026', 'CC-2100',
-   'a0000000-0000-4000-8000-000000000010', 'WARSAN_3_SITE_OFFICE', 'Warsan 3 site office, survey container',
+   'a0000000-0000-4000-8000-000000000010', public.location_id_for('Warsan 3 Site Office'), public.location_id_for('Warsan 3 Site Office'),
    'APPROVED', 'HIGH', 'Second robotic total station needed to keep up with setting-out on the Warsan 3 package.', null,
    now() - interval '14 days', (current_date + interval '21 days')::date, now() - interval '4 days', null,
    null, true, now() - interval '14 days', now() - interval '4 days'),
 
   -- R4: PPE, partially delivered
   ('d0000000-0000-4000-8000-000000000004', 'SAFETY_EQUIPMENT', 'CONSUMABLES', 'AED', 'SAF-PPE-2026', 'CC-4100',
-   'a0000000-0000-4000-8000-000000000011', 'WAREHOUSE', 'Jebel Ali warehouse, bay 3',
+   'a0000000-0000-4000-8000-000000000011', public.location_id_for('Warehouse - Jebel Ali'), public.location_id_for('Warehouse - Jebel Ali'),
    'PARTIALLY_DELIVERED', 'URGENT', 'PPE stock for the new night-shift paving crew (100 workers).', null,
    now() - interval '30 days', (current_date - interval '7 days')::date, now() - interval '27 days', null,
    'b0000000-0000-4000-8000-000000000003', true, now() - interval '30 days', now() - interval '6 days'),
 
   -- R5: software, awaiting finance approval
   ('d0000000-0000-4000-8000-000000000005', 'SOFTWARE', 'OTHER', 'AED', 'IT-OPEX-2026', 'CC-1100',
-   'a0000000-0000-4000-8000-000000000009', 'MAIN_OFFICE', null,
+   'a0000000-0000-4000-8000-000000000009', public.location_id_for('Main Office - Al Quoz'), null,
    'PENDING_FINANCE_APPROVAL', 'NORMAL', 'Five additional accounting software seats for the year-end close.', null,
    now() - interval '9 days', (current_date + interval '20 days')::date, null, null,
    null, true, now() - interval '9 days', now() - interval '2 days'),
 
   -- R6: accessories, just submitted
   ('d0000000-0000-4000-8000-000000000006', 'ACCESSORIES', 'KEYBOARDS', 'AED', 'IT-OPEX-2026', 'CC-1100',
-   'a0000000-0000-4000-8000-000000000008', 'MAIN_OFFICE', null,
+   'a0000000-0000-4000-8000-000000000008', public.location_id_for('Main Office - Al Quoz'), null,
    'SUBMITTED', 'LOW', 'Spare keyboard and mouse sets for the IT store.', null,
    now() - interval '2 days', (current_date + interval '30 days')::date, null, null,
    null, true, now() - interval '2 days', now() - interval '2 days'),
 
   -- R7: draft (editable by its requester)
   ('d0000000-0000-4000-8000-000000000007', 'VEHICLES', 'SPARE_PARTS', 'AED', 'OPS-FLEET-2026', 'CC-3100',
-   'a0000000-0000-4000-8000-000000000007', 'SITE_OFFICE_1', 'Site Office 1 vehicle yard',
+   'a0000000-0000-4000-8000-000000000007', public.location_id_for('Site Office 1 - Dubai South'), public.location_id_for('Site Office 1 - Dubai South'),
    'DRAFT', 'NORMAL', 'Replacement all-terrain tyres for two site pickups.', 'Still waiting on a second quotation.',
    now() - interval '1 day', (current_date + interval '14 days')::date, null, null,
    null, true, now() - interval '1 day', now() - interval '1 day'),
 
   -- R8: construction materials, awaiting manager approval (Engineering)
   ('d0000000-0000-4000-8000-000000000008', 'CONSTRUCTION_MATERIALS', 'CONSUMABLES', 'AED', 'ENG-CAPEX-2026', 'CC-2100',
-   'a0000000-0000-4000-8000-000000000005', 'SITE_OFFICE_1', 'Batching plant, Site Office 1',
+   'a0000000-0000-4000-8000-000000000005', public.location_id_for('Site Office 1 - Dubai South'), public.location_id_for('Site Office 1 - Dubai South'),
    'PENDING_MANAGER_APPROVAL', 'URGENT', 'Bitumen top-up before the wearing course pour on Section B.', null,
    now() - interval '3 days', (current_date + interval '5 days')::date, null, null,
    'b0000000-0000-4000-8000-000000000004', true, now() - interval '3 days', now() - interval '2 days'),
 
   -- R9: maintenance spares, awaiting supervisor approval
   ('d0000000-0000-4000-8000-000000000009', 'MAINTENANCE', 'SPARE_PARTS', 'AED', null, 'CC-5100',
-   'a0000000-0000-4000-8000-000000000006', 'SITE_OFFICE_1', 'Workshop, Site Office 1',
+   'a0000000-0000-4000-8000-000000000006', public.location_id_for('Site Office 1 - Dubai South'), public.location_id_for('Site Office 1 - Dubai South'),
    'PENDING_SUPERVISOR_APPROVAL', 'HIGH', 'Hydraulic hoses and filters to repair the CAT 320 boom cylinder leak.', null,
    now() - interval '3 days', (current_date + interval '3 days')::date, null, null,
    'b0000000-0000-4000-8000-000000000002', true, now() - interval '3 days', now() - interval '3 days'),
 
   -- R10: rejected office supplies
   ('d0000000-0000-4000-8000-000000000010', 'OFFICE_SUPPLIES', 'CONSUMABLES', 'AED', null, 'CC-2100',
-   'a0000000-0000-4000-8000-000000000010', 'WARSAN_3_SITE_OFFICE', null,
+   'a0000000-0000-4000-8000-000000000010', public.location_id_for('Warsan 3 Site Office'), null,
    'REJECTED', 'LOW', 'Stationery restock for the site office.', null,
    now() - interval '40 days', (current_date - interval '20 days')::date, null, null,
    null, true, now() - interval '40 days', now() - interval '37 days'),
 
   -- R11: network equipment for Jordan office, completed -> PO-4 -> assets
   ('d0000000-0000-4000-8000-000000000011', 'HARDWARE', 'NETWORK_EQUIPMENT', 'USD', 'IT-OPEX-2026', 'CC-1100',
-   'a0000000-0000-4000-8000-000000000008', 'JORDAN_OFFICE', 'Server room, Amman office',
+   'a0000000-0000-4000-8000-000000000008', public.location_id_for('Jordan Office - Amman'), public.location_id_for('Jordan Office - Amman'),
    'COMPLETED', 'HIGH', 'Replace end-of-life switch and add Wi-Fi coverage in the Amman office.', null,
    now() - interval '70 days', (current_date - interval '40 days')::date, now() - interval '66 days', now() - interval '45 days',
    'b0000000-0000-4000-8000-000000000006', true, now() - interval '70 days', now() - interval '45 days'),
 
   -- R12: cancelled by requester
   ('d0000000-0000-4000-8000-000000000012', 'ACCESSORIES', 'CABLES', 'AED', null, 'CC-3100',
-   'a0000000-0000-4000-8000-000000000007', 'MAIN_OFFICE', null,
+   'a0000000-0000-4000-8000-000000000007', public.location_id_for('Main Office - Al Quoz'), null,
    'CANCELLED', 'LOW', 'HDMI cables for meeting rooms.', 'Cancelled: found spares in the IT store.',
    now() - interval '50 days', (current_date - interval '35 days')::date, null, null,
    null, true, now() - interval '50 days', now() - interval '49 days');
@@ -510,34 +523,34 @@ values
 insert into public.purchase_orders
   (id, requisition_id, supplier_id, vat_rate, currency, payment_terms, delivery_terms, warranty_period,
    po_date, expected_delivery_date, actual_delivery_date,
-   delivery_office, delivery_street, delivery_city, delivery_contact_person, delivery_phone,
+   delivery_location_id, delivery_street, delivery_city, delivery_contact_person, delivery_phone,
    status, approved_by, approval_date, comments, created_by, created_at, updated_at)
 values
   ('e0000000-0000-4000-8000-000000000001', 'd0000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001',
    5, 'AED', 'NET_30', 'DDP Main Office', '3 years on-site',
    (current_date - interval '84 days')::date, (current_date - interval '70 days')::date, (current_date - interval '68 days')::date,
-   'Main Office', 'Al Quoz Industrial Area 3', 'Dubai', 'Ahmed Saeed', '+971 4 000 9001',
+   public.location_id_for('Main Office - Al Quoz'), 'Al Quoz Industrial Area 3', 'Dubai', 'Ahmed Saeed', '+971 4 000 9001',
    'COMPLETED', 'a0000000-0000-4000-8000-000000000002', now() - interval '84 days', 'Negotiated AED 50/unit discount.',
    'a0000000-0000-4000-8000-000000000002', now() - interval '84 days', now() - interval '62 days'),
 
   ('e0000000-0000-4000-8000-000000000002', 'd0000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001',
    5, 'AED', 'NET_30', 'DDP Main Office', '3 years next business day',
    (current_date - interval '15 days')::date, (current_date + interval '5 days')::date, null,
-   'Main Office', 'Al Quoz Industrial Area 3', 'Dubai', 'Regular User', '+971 4 000 9002',
+   public.location_id_for('Main Office - Al Quoz'), 'Al Quoz Industrial Area 3', 'Dubai', 'Regular User', '+971 4 000 9002',
    'ACKNOWLEDGED', 'a0000000-0000-4000-8000-000000000002', now() - interval '15 days', null,
    'a0000000-0000-4000-8000-000000000002', now() - interval '15 days', now() - interval '12 days'),
 
   ('e0000000-0000-4000-8000-000000000003', 'd0000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000003',
    5, 'AED', 'NET_30', 'Delivered to warehouse', null,
    (current_date - interval '26 days')::date, (current_date - interval '12 days')::date, null,
-   'Warehouse', 'Jebel Ali Industrial Area 1', 'Dubai', 'Sara Khalil', '+971 4 000 9003',
+   public.location_id_for('Warehouse - Jebel Ali'), 'Jebel Ali Industrial Area 1', 'Dubai', 'Sara Khalil', '+971 4 000 9003',
    'PARTIALLY_DELIVERED', 'a0000000-0000-4000-8000-000000000003', now() - interval '26 days', 'Gloves back-ordered by supplier.',
    'a0000000-0000-4000-8000-000000000003', now() - interval '26 days', now() - interval '6 days'),
 
   ('e0000000-0000-4000-8000-000000000004', 'd0000000-0000-4000-8000-000000000011', 'b0000000-0000-4000-8000-000000000006',
    16, 'USD', 'ADVANCE', 'Installed and configured on site', '1 year + Cisco SmartNet',
    (current_date - interval '64 days')::date, (current_date - interval '50 days')::date, (current_date - interval '48 days')::date,
-   'Jordan Office', 'Mecca Street', 'Amman', 'Ahmed Saeed', '+962 6 000 9004',
+   public.location_id_for('Jordan Office - Amman'), 'Mecca Street', 'Amman', 'Ahmed Saeed', '+962 6 000 9004',
    'COMPLETED', 'a0000000-0000-4000-8000-000000000002', now() - interval '64 days', 'Includes installation.',
    'a0000000-0000-4000-8000-000000000002', now() - interval '64 days', now() - interval '45 days');
 
@@ -605,13 +618,13 @@ where po.requisition_id = r.id;
 insert into public.assets
   (category, sub_category, requisition_no, lpo, requisition_id, purchase_order_id,
    asset_status, asset_price, brand, asset_model, serial_number, purchase_date, warranty_expiry,
-   location, department, depreciation_rate, assigned_to, assigned_by, assigned_date,
+   location_id, department, depreciation_rate, assigned_to, assigned_by, assigned_date,
    created_by, created_at, updated_at)
 select
   'IT_EQUIPMENT', 'Monitor', r.requisition_number, po.po_number, r.id, po.id,
   'ACTIVE', 1100, 'Dell', 'P2723QE', 'CN-0P27Q-' || lpad(m.n::text, 4, '0'),
   (current_date - interval '68 days')::date, (current_date - interval '68 days' + interval '3 years')::date,
-  m.location, m.department::public.department, 20, m.assigned_to,
+  public.location_id_for(m.location), m.department::public.department, 20, m.assigned_to,
   case when m.assigned_to is not null then 'a0000000-0000-4000-8000-000000000004'::uuid end,
   case when m.assigned_to is not null then now() - interval '66 days' end,
   'a0000000-0000-4000-8000-000000000004', now() - interval '67 days' + (m.n || ' minutes')::interval, now() - interval '66 days'
@@ -630,12 +643,12 @@ where r.id = 'd0000000-0000-4000-8000-000000000001';
 insert into public.assets
   (category, sub_category, requisition_no, lpo, requisition_id, purchase_order_id,
    asset_status, asset_price, brand, asset_model, serial_number, purchase_date, warranty_expiry,
-   location, department, depreciation_rate, comments, created_by, created_at, updated_at)
+   location_id, department, depreciation_rate, comments, created_by, created_at, updated_at)
 select
   'IT_EQUIPMENT', n.sub_category, r.requisition_number, po.po_number, r.id, po.id,
   'ACTIVE', n.price, 'Cisco', n.model, n.serial,
   (current_date - interval '48 days')::date, (current_date - interval '48 days' + interval '1 year')::date,
-  n.location, 'IT', 20, n.comments,
+  public.location_id_for(split_part(n.location, ',', 1)), 'IT', 20, n.comments,
   'a0000000-0000-4000-8000-000000000004', now() - interval '47 days' + (n.ord || ' minutes')::interval, now() - interval '47 days'
 from public.requisitions r
 join public.purchase_orders po on po.requisition_id = r.id
@@ -650,78 +663,78 @@ where r.id = 'd0000000-0000-4000-8000-000000000011';
 insert into public.assets
   (category, sub_category, requisition_no, lpo, asset_status, asset_price, comments,
    brand, asset_model, serial_number, purchase_date, warranty_expiry,
-   location, department, depreciation_rate, assigned_to, assigned_by, assigned_date,
+   location_id, department, depreciation_rate, assigned_to, assigned_by, assigned_date,
    active, created_by, created_at, updated_at)
 values
   ('CONSTRUCTION_EQUIPMENT', 'Excavator', 'REQ-LEGACY-0042', 'LPO-2023-0310', 'UNDER_MAINTENANCE', 520000,
    'Boom cylinder hydraulic leak - see maintenance ticket and requisition for spares.',
    'Caterpillar', '320 GC', 'CAT0320GCXKT01123', (current_date - interval '3 years')::date, (current_date - interval '1 year')::date,
-   'Site Office 1 - Dubai South', 'MAINTENANCE', 10, null, null, null,
+   public.location_id_for('Site Office 1 - Dubai South'), 'MAINTENANCE', 10, null, null, null,
    true, 'a0000000-0000-4000-8000-000000000001', now() - interval '110 days', now() - interval '4 days'),
 
   ('MACHINERY', 'Tandem Roller', 'REQ-LEGACY-0057', 'LPO-2023-0388', 'ACTIVE', 285000, null,
    'Bomag', 'BW 161 AD-5', 'BOM161AD5-88412', (current_date - interval '30 months')::date, (current_date - interval '6 months')::date,
-   'Warsan 3 Site Office', 'MAINTENANCE', 10, null, null, null,
+   public.location_id_for('Warsan 3 Site Office'), 'MAINTENANCE', 10, null, null, null,
    true, 'a0000000-0000-4000-8000-000000000001', now() - interval '110 days', now() - interval '12 days'),
 
   ('VEHICLES', 'Pickup', 'REQ-LEGACY-0101', 'LPO-2024-0045', 'ACTIVE', 115000, 'Plate: DXB P 00001 (demo)',
    'Toyota', 'Hilux 2.7 4x4', 'MR0EX3CB000000001', (current_date - interval '22 months')::date, (current_date + interval '14 months')::date,
-   'Site Office 1 - Dubai South', 'OPERATIONS', 20, 'a0000000-0000-4000-8000-000000000010', 'a0000000-0000-4000-8000-000000000003', now() - interval '100 days',
+   public.location_id_for('Site Office 1 - Dubai South'), 'OPERATIONS', 20, 'a0000000-0000-4000-8000-000000000010', 'a0000000-0000-4000-8000-000000000003', now() - interval '100 days',
    true, 'a0000000-0000-4000-8000-000000000003', now() - interval '108 days', now() - interval '100 days'),
 
   ('VEHICLES', 'Pickup', 'REQ-LEGACY-0101', 'LPO-2024-0045', 'ON_LOAN', 115000, 'On loan to the Hatta Road joint venture until month end.',
    'Toyota', 'Hilux 2.7 4x4', 'MR0EX3CB000000002', (current_date - interval '22 months')::date, (current_date + interval '14 months')::date,
-   'Site Office 2 - Hatta Road', 'OPERATIONS', 20, null, null, null,
+   public.location_id_for('Site Office 2 - Hatta Road'), 'OPERATIONS', 20, null, null, null,
    true, 'a0000000-0000-4000-8000-000000000003', now() - interval '108 days', now() - interval '20 days'),
 
   ('TOOLS', 'Total Station', 'REQ-LEGACY-0120', 'LPO-2024-0102', 'ACTIVE', 46000, null,
    'Leica', 'TS13', 'LCA-TS13-370021', (current_date - interval '18 months')::date, (current_date + interval '6 months')::date,
-   'Warsan 3 Site Office', 'ENGINEERING', 15, 'a0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000003', now() - interval '105 days',
+   public.location_id_for('Warsan 3 Site Office'), 'ENGINEERING', 15, 'a0000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000003', now() - interval '105 days',
    true, 'a0000000-0000-4000-8000-000000000005', now() - interval '106 days', now() - interval '105 days'),
 
   ('ELECTRICAL_EQUIPMENT', 'Diesel Generator', 'REQ-LEGACY-0133', 'LPO-2024-0150', 'ACTIVE', 78000, '100 kVA, silent canopy',
    'Perkins', '1104A-44TG2', 'PK100KVA-55120', (current_date - interval '16 months')::date, (current_date + interval '8 months')::date,
-   'Site Office 2 - Hatta Road', 'MAINTENANCE', 12, null, null, null,
+   public.location_id_for('Site Office 2 - Hatta Road'), 'MAINTENANCE', 12, null, null, null,
    true, 'a0000000-0000-4000-8000-000000000006', now() - interval '104 days', now() - interval '104 days'),
 
   ('SAFETY_EQUIPMENT', 'Gas Detector', 'REQ-LEGACY-0140', 'LPO-2024-0171', 'ACTIVE', 3200, 'Due for calibration next month.',
    'Draeger', 'X-am 2500', 'ARKL-0442', (current_date - interval '14 months')::date, (current_date + interval '10 months')::date,
-   'Warehouse - Jebel Ali', 'SAFETY', 20, 'a0000000-0000-4000-8000-000000000011', 'a0000000-0000-4000-8000-000000000001', now() - interval '103 days',
+   public.location_id_for('Warehouse - Jebel Ali'), 'SAFETY', 20, 'a0000000-0000-4000-8000-000000000011', 'a0000000-0000-4000-8000-000000000001', now() - interval '103 days',
    true, 'a0000000-0000-4000-8000-000000000001', now() - interval '103 days', now() - interval '103 days'),
 
   ('OFFICE_FURNITURE', 'Desk', 'REQ-LEGACY-0009', 'LPO-2022-0021', 'ACTIVE', 1850, 'Height-adjustable desk',
    null, null, null, (current_date - interval '4 years')::date, null,
-   'Main Office - Al Quoz', 'FINANCE', 10, 'a0000000-0000-4000-8000-000000000009', 'a0000000-0000-4000-8000-000000000001', now() - interval '102 days',
+   public.location_id_for('Main Office - Al Quoz'), 'FINANCE', 10, 'a0000000-0000-4000-8000-000000000009', 'a0000000-0000-4000-8000-000000000001', now() - interval '102 days',
    true, 'a0000000-0000-4000-8000-000000000001', now() - interval '102 days', now() - interval '102 days'),
 
   ('IT_EQUIPMENT', 'Laptop', 'REQ-LEGACY-0150', 'LPO-2024-0199', 'ACTIVE', 5400, null,
    'Lenovo', 'ThinkPad T14 Gen 4', 'PF-4R2X91', (current_date - interval '13 months')::date, (current_date + interval '23 months')::date,
-   'Main Office - Al Quoz', 'IT', 25, 'a0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000002', now() - interval '101 days',
+   public.location_id_for('Main Office - Al Quoz'), 'IT', 25, 'a0000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000002', now() - interval '101 days',
    true, 'a0000000-0000-4000-8000-000000000002', now() - interval '101 days', now() - interval '101 days'),
 
   ('IT_EQUIPMENT', 'Laptop', 'REQ-LEGACY-0150', 'LPO-2024-0199', 'ACTIVE', 5400, null,
    'Lenovo', 'ThinkPad T14 Gen 4', 'PF-4R2X92', (current_date - interval '13 months')::date, (current_date + interval '23 months')::date,
-   'Main Office - Al Quoz', 'OPERATIONS', 25, 'a0000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000002', now() - interval '101 days',
+   public.location_id_for('Main Office - Al Quoz'), 'OPERATIONS', 25, 'a0000000-0000-4000-8000-000000000007', 'a0000000-0000-4000-8000-000000000002', now() - interval '101 days',
    true, 'a0000000-0000-4000-8000-000000000002', now() - interval '101 days', now() - interval '6 days'),
 
   ('IT_EQUIPMENT', 'Laptop', 'REQ-LEGACY-0098', 'LPO-2023-0402', 'DAMAGED', 4900, 'Screen cracked on site; awaiting repair quote.',
    'Lenovo', 'ThinkPad T14 Gen 3', 'PF-3K8Z11', (current_date - interval '28 months')::date, (current_date - interval '4 months')::date,
-   'Warsan 3 Site Office', 'PROJECT_MANAGEMENT', 25, 'a0000000-0000-4000-8000-000000000010', 'a0000000-0000-4000-8000-000000000002', now() - interval '100 days',
+   public.location_id_for('Warsan 3 Site Office'), 'PROJECT_MANAGEMENT', 25, 'a0000000-0000-4000-8000-000000000010', 'a0000000-0000-4000-8000-000000000002', now() - interval '100 days',
    true, 'a0000000-0000-4000-8000-000000000002', now() - interval '100 days', now() - interval '9 days'),
 
   ('IT_EQUIPMENT', 'Tablet', 'REQ-LEGACY-0077', 'LPO-2023-0255', 'LOST', 2600, 'Reported lost at Al Khawaneej site.',
    'Samsung', 'Galaxy Tab Active4 Pro', 'R52T30ABCDE', (current_date - interval '26 months')::date, (current_date - interval '2 months')::date,
-   'Al Khawaneej Road Project', 'ENGINEERING', 25, null, null, null,
+   public.location_id_for('Al Khawaneej Road Project'), 'ENGINEERING', 25, null, null, null,
    true, 'a0000000-0000-4000-8000-000000000005', now() - interval '99 days', now() - interval '30 days'),
 
   ('IT_EQUIPMENT', 'Desktop', 'REQ-LEGACY-0003', 'LPO-2020-0011', 'RETIRED', 3800, 'Replaced by laptop; kept for spare parts.',
    'HP', 'ProDesk 600 G5', 'CZC0000123', (current_date - interval '6 years')::date, (current_date - interval '3 years')::date,
-   'IT Store - Main Office', 'IT', 25, null, null, null,
+   public.location_id_for('IT Store - Main Office'), 'IT', 25, null, null, null,
    true, 'a0000000-0000-4000-8000-000000000004', now() - interval '98 days', now() - interval '50 days'),
 
   ('IT_EQUIPMENT', 'Printer', 'REQ-LEGACY-0001', 'LPO-2019-0004', 'DISPOSED', 2200, 'Disposed via e-waste vendor.',
    'Canon', 'imageRUNNER 2425', 'CNR2425-0001', (current_date - interval '7 years')::date, null,
-   'Main Office - Al Quoz', 'ADMINISTRATION', 20, null, null, null,
+   public.location_id_for('Main Office - Al Quoz'), 'ADMINISTRATION', 20, null, null, null,
    false, 'a0000000-0000-4000-8000-000000000001', now() - interval '97 days', now() - interval '90 days');
 
 -- Keep the stored current_value in step with straight-line depreciation.

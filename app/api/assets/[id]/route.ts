@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthContext, unauthorized } from "../../../libs/authMiddleware";
 import { ASSET_SELECT, assetInput, toAsset } from "../../../libs/mappers";
 import { dbError, serverError } from "../../../libs/apiErrors";
+import { checkAsset } from "../../../libs/assetChecks";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -39,6 +40,12 @@ export async function PUT(req: NextRequest, { params }: Params) {
     if (Object.keys(changes).length === 0) {
       return NextResponse.json({ message: "Nothing to update" }, { status: 400 });
     }
+
+    // The type's required fields, counting what is already stored.
+    const { data: existing, error: readError } = await auth.supabase.from("assets").select("*").eq("id", id).single();
+    if (readError) return dbError(readError, "Error fetching asset");
+    const problem = await checkAsset(auth.supabase, changes, existing);
+    if (problem) return NextResponse.json({ message: problem }, { status: 400 });
 
     const { data, error } = await auth.supabase
       .from("assets")

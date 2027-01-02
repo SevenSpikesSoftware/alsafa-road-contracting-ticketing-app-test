@@ -18,29 +18,37 @@ export interface PersonRef {
 // Select strings: embed the related profiles under their own aliases.
 // ---------------------------------------------------------------------------
 const PERSON = "id, name, email, department";
+const SITE = "id, name";
 
 export const TICKET_SELECT = `*,
   creator:profiles!tickets_created_by_fkey(${PERSON}),
-  assignee:profiles!tickets_assigned_to_fkey(${PERSON})`;
+  assignee:profiles!tickets_assigned_to_fkey(${PERSON}),
+  site:locations!tickets_location_id_fkey(${SITE})`;
 
 export const ASSET_SELECT = `*, depreciated_value,
   creator:profiles!assets_created_by_fkey(${PERSON}),
   assignee:profiles!assets_assigned_to_fkey(${PERSON}),
   assigner:profiles!assets_assigned_by_fkey(${PERSON}),
   updater:profiles!assets_last_updated_by_fkey(${PERSON}),
-  employee:employees!assets_employee_id_fkey(id, full_name, employee_code)`;
+  employee:employees!assets_employee_id_fkey(id, full_name, employee_code),
+  site:locations!assets_location_id_fkey(${SITE})`;
 
-export const ASSET_MOVE_SELECT = `id, asset_id, holder_name, employee_code, employee_id, location, notes,
+export const ASSET_TYPE_SELECT = "id, name, category, active, sort_order, field_rules, assets(count)";
+
+export const ASSET_MOVE_SELECT = `id, asset_id, holder_name, employee_code, employee_id, location_id, notes,
   started_on, ended_on, is_current, source_row_id, created_at,
-  recorder:profiles!asset_assignments_created_by_fkey(id, name)`;
+  recorder:profiles!asset_assignments_created_by_fkey(id, name),
+  site:locations!asset_assignments_location_id_fkey(${SITE})`;
 
-export const EMPLOYEE_SELECT = `id, employee_code, full_name, other_names, designation, location,
+export const EMPLOYEE_SELECT = `id, employee_code, full_name, other_names, designation, location, location_id,
   is_shared, profile_id, active, notes, created_at, updated_at,
   login_name, login_email, asset_count, licence_count`;
 
 export const REQUISITION_SELECT = `*,
   requester:profiles!requisitions_requested_by_fkey(${PERSON}),
-  items:requisition_items(*)`;
+  items:requisition_items(*),
+  office_site:locations!requisitions_office_location_id_fkey(${SITE}),
+  delivery_site:locations!requisitions_delivery_location_id_fkey(${SITE})`;
 
 export const REQUISITION_DETAIL_SELECT = `${REQUISITION_SELECT},
   approvals:requisition_approvals(*, approver:profiles!requisition_approvals_approved_by_fkey(${PERSON})),
@@ -110,7 +118,8 @@ export function toTicket(r: Row) {
     progress: r.progress,
     status: r.status,
     country: r.country,
-    location: r.location,
+    location: r.site?.name ?? "",
+    locationId: r.location_id ?? null,
     createdBy: person(r.creator, r.created_by),
     assignedTo: person(r.assignee, r.assigned_to),
     active: r.active,
@@ -130,7 +139,7 @@ export function ticketInput(input: Row) {
       progress: "progress",
       status: "status",
       country: "country",
-      location: "location",
+      locationId: "location_id",
       assignedTo: "assigned_to",
       active: "active",
     },
@@ -149,6 +158,7 @@ export function toAsset(r: Row) {
     secondaryAssetTag: r.secondary_asset_tag ?? "",
     category: r.category,
     subCategory: r.sub_category ?? "",
+    assetTypeId: r.asset_type_id ?? null,
     requisitionNo: r.requisition_no,
     lpo: r.lpo,
     requisitionId: r.requisition_id,
@@ -177,7 +187,8 @@ export function toAsset(r: Row) {
     suppliedVia: r.supplied_via ?? "",
     purchaseDate: r.purchase_date,
     warrantyExpiry: r.warranty_expiry,
-    location: r.location,
+    location: r.site?.name ?? "",
+    locationId: r.location_id ?? null,
     department: r.department,
     depreciationRate: Number(r.depreciation_rate),
     // Live straight-line value; falls back to the stored value.
@@ -198,7 +209,7 @@ export function assetInput(input: Row) {
     input,
     {
       category: "category",
-      subCategory: "sub_category",
+      assetTypeId: "asset_type_id",
       requisitionNo: "requisition_no",
       lpo: "lpo",
       assetStatus: "asset_status",
@@ -209,19 +220,35 @@ export function assetInput(input: Row) {
       assetModel: "asset_model",
       serialNumber: "serial_number",
       assetTag: "asset_tag",
+      secondaryAssetTag: "secondary_asset_tag",
+      processor: "processor",
+      storage: "storage",
+      memory: "memory",
+      imei: "imei",
+      ipAddress: "ip_address",
+      simNumber: "sim_number",
+      ownership: "ownership",
+      suppliedVia: "supplied_via",
       holderName: "holder_name",
       holderEmployeeCode: "holder_employee_code",
       employeeId: "employee_id",
       purchaseDate: "purchase_date",
       warrantyExpiry: "warranty_expiry",
-      location: "location",
+      locationId: "location_id",
       department: "department",
       depreciationRate: "depreciation_rate",
       active: "active",
     },
     [
-      "category",
-      "subCategory",
+      "assetTypeId",
+      "secondaryAssetTag",
+      "processor",
+      "storage",
+      "memory",
+      "imei",
+      "ipAddress",
+      "simNumber",
+      "suppliedVia",
       "comments",
       "assignedTo",
       "brand",
@@ -233,7 +260,7 @@ export function assetInput(input: Row) {
       "employeeId",
       "requisitionNo",
       "lpo",
-      "location",
+      "locationId",
       "purchaseDate",
       "warrantyExpiry",
     ]
@@ -246,8 +273,28 @@ export function assetInput(input: Row) {
   for (const key of ["asset_price", "depreciation_rate"]) {
     if (key in row && (row[key] === null || Number.isNaN(row[key]))) delete row[key];
   }
+  // Enums: blank means "leave as it is" (the type sets the category).
+  for (const key of ["ownership", "category"]) {
+    if (key in row && !row[key]) delete row[key];
+  }
+  for (const key of ["imei", "ip_address", "sim_number"]) {
+    if (typeof row[key] === "string") row[key] = row[key].replace(/\s+/g, "") || null;
+  }
 
   return row;
+}
+
+/** An asset type and the fields it uses; assetCount counts every asset of the type. */
+export function toAssetType(r: Row) {
+  return {
+    _id: r.id,
+    name: r.name,
+    category: r.category,
+    active: r.active,
+    sortOrder: r.sort_order,
+    fieldRules: (r.field_rules ?? {}) as Record<string, "hidden" | "optional" | "required">,
+    assetCount: Number(r.assets?.[0]?.count ?? 0),
+  };
 }
 
 /** A row of asset_assignments; `asset` is set when the asset was embedded. */
@@ -258,7 +305,8 @@ export function toAssetMove(r: Row) {
     holderName: r.holder_name ?? "",
     employeeCode: r.employee_code ?? "",
     employeeId: r.employee_id ?? null,
-    location: r.location ?? "",
+    location: r.site?.name ?? "",
+    locationId: r.location_id ?? null,
     notes: r.notes ?? "",
     startedOn: r.started_on,
     endedOn: r.ended_on,
@@ -291,6 +339,7 @@ export function toEmployee(r: Row) {
     otherNames: r.other_names ?? [],
     designation: r.designation ?? "",
     location: r.location ?? "",
+    locationId: r.location_id ?? null,
     isShared: r.is_shared,
     profileId: r.profile_id ?? null,
     loginName: r.login_name ?? undefined,
@@ -312,15 +361,15 @@ export function employeeInput(input: Row) {
       fullName: "full_name",
       employeeCode: "employee_code",
       designation: "designation",
-      location: "location",
+      locationId: "location_id",
       isShared: "is_shared",
       active: "active",
       notes: "notes",
       profileId: "profile_id",
     },
-    ["employeeCode", "designation", "location", "notes", "profileId"]
+    ["employeeCode", "designation", "locationId", "notes", "profileId"]
   );
-  for (const key of ["full_name", "employee_code", "designation", "location", "notes"]) {
+  for (const key of ["full_name", "employee_code", "designation", "notes"]) {
     if (typeof row[key] === "string") row[key] = row[key].trim() || (key === "full_name" ? row[key] : null);
   }
   return row;
@@ -373,8 +422,10 @@ export function toRequisition(r: Row) {
     staffName: r.staff_name,
     emailId: r.email_id,
     department: r.department,
-    office: r.office,
-    deliveryLocation: r.delivery_location,
+    office: r.office_site?.name ?? "",
+    officeLocationId: r.office_location_id ?? null,
+    deliveryLocation: r.delivery_site?.name ?? "",
+    deliveryLocationId: r.delivery_location_id ?? null,
     status: r.status,
     priority: r.priority,
     comments: r.comments,
@@ -430,8 +481,8 @@ export function requisitionInput(input: Row) {
     {
       category: "category",
       subCategory: "sub_category",
-      office: "office",
-      deliveryLocation: "delivery_location",
+      officeLocationId: "office_location_id",
+      deliveryLocationId: "delivery_location_id",
       priority: "priority",
       status: "status",
       justification: "justification",
@@ -454,7 +505,7 @@ export function requisitionInput(input: Row) {
     },
     [
       "subCategory",
-      "deliveryLocation",
+      "deliveryLocationId",
       "justification",
       "comments",
       "internalNotes",

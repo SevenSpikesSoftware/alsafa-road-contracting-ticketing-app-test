@@ -29,25 +29,46 @@ export function assetName(a: Pick<IAsset, "brand" | "assetModel" | "subCategory"
   // The register often repeats the brand in the model ("LENOVO MONITOR 27 inch").
   const repeats = a.brand && a.assetModel?.toLowerCase().startsWith(a.brand.toLowerCase());
   const named = repeats ? a.assetModel! : [a.brand, a.assetModel].filter(Boolean).join(" ");
-  return named || humanize(a.subCategory || a.category);
+  return named || (a.subCategory ? typeLabel(a.subCategory) : humanize(a.category));
 }
 
 const PAGE_SIZE = 12;
+/** A type as typed ("IP Phone"), tidying only code-style values ("LAPTOP", "IT_EQUIPMENT"). */
+export function typeLabel(value: string | undefined | null) {
+  if (!value) return "";
+  return /_/.test(value) || value === value.toUpperCase() ? humanize(value) : value;
+}
+
 const COLS = "lg:grid-cols-[minmax(0,1fr)_170px_170px_130px_120px_16px]";
 
 const AssetTable: React.FC<{ assets: IAsset[] }> = ({ assets }) => {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
+  const [type, setType] = useState("");
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
 
   const categories = useMemo(() => [...new Set(assets.map((a) => a.category))].sort(), [assets]);
   const statuses = useMemo(() => [...new Set(assets.map((a) => a.assetStatus))], [assets]);
+  // Types (sub-categories) within the chosen category, or all of them.
+  const types = useMemo(
+    () =>
+      [...new Set(assets.filter((a) => !category || a.category === category).map((a) => a.subCategory).filter(Boolean))].sort(
+        (x, y) => typeLabel(x).localeCompare(typeLabel(y))
+      ),
+    [assets, category]
+  );
+
+  // A type that isn't in the newly chosen category no longer applies.
+  useEffect(() => {
+    if (type && !types.includes(type)) setType("");
+  }, [types, type]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return assets.filter((a) => {
       if (category && a.category !== category) return false;
+      if (type && a.subCategory !== type) return false;
       if (status && a.assetStatus !== status) return false;
       if (!q) return true;
       return [
@@ -63,24 +84,25 @@ const AssetTable: React.FC<{ assets: IAsset[] }> = ({ assets }) => {
         a.requisitionNo,
         a.lpo,
         a.location,
-        humanize(a.subCategory),
+        typeLabel(a.subCategory),
         personName(a.assignedTo),
       ]
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(q));
     });
-  }, [assets, query, category, status]);
+  }, [assets, query, category, type, status]);
 
-  useEffect(() => setPage(1), [query, category, status]);
+  useEffect(() => setPage(1), [query, category, type, status]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const start = (page - 1) * PAGE_SIZE;
   const rows = filtered.slice(start, start + PAGE_SIZE);
-  const hasFilter = !!(query || category || status);
+  const hasFilter = !!(query || category || type || status);
 
   const clear = () => {
     setQuery("");
     setCategory("");
+    setType("");
     setStatus("");
   };
 
@@ -111,6 +133,17 @@ const AssetTable: React.FC<{ assets: IAsset[] }> = ({ assets }) => {
             </select>
           </label>
           <label className="sm:w-44">
+            <span className="sr-only">Type</span>
+            <select value={type} onChange={(e) => setType(e.target.value)}>
+              <option value="">All types</option>
+              {types.map((t) => (
+                <option key={t} value={t}>
+                  {typeLabel(t)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="col-span-2 sm:col-span-1 sm:w-44">
             <span className="sr-only">Status</span>
             <select value={status} onChange={(e) => setStatus(e.target.value)}>
               <option value="">Any status</option>
@@ -144,7 +177,7 @@ const AssetTable: React.FC<{ assets: IAsset[] }> = ({ assets }) => {
             <EmptyState
               icon={<Search className="h-5 w-5" />}
               title="No assets match"
-              body="Try another word or a different category."
+              body="Try another word, type or category."
               action={
                 <button type="button" onClick={clear} className="btn-secondary">
                   Clear filters
@@ -174,7 +207,7 @@ const AssetTable: React.FC<{ assets: IAsset[] }> = ({ assets }) => {
                       <p className="mt-0.5 truncate text-sm text-gray-500">
                         <span className="tabular">{a.assetTag || a.assetNumber}</span>
                         <span className="px-1.5 text-gray-300">/</span>
-                        {humanize(a.subCategory || a.category)}
+                        {a.subCategory ? typeLabel(a.subCategory) : humanize(a.category)}
                       </p>
                     </div>
 

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthContext, unauthorized } from "../../libs/authMiddleware";
 import { ASSET_SELECT, assetInput, toAsset } from "../../libs/mappers";
 import { dbError, serverError } from "../../libs/apiErrors";
+import { checkAsset } from "../../libs/assetChecks";
 
 // Supabase returns at most 1000 rows per request (max_rows), and the register
 // is close to that, so read the list in pages.
@@ -51,6 +52,9 @@ export async function POST(req: NextRequest) {
 
     const { formData } = await req.json();
     const row: Record<string, any> = { ...assetInput(formData ?? {}), created_by: auth.user._id };
+
+    const problem = await checkAsset(auth.supabase, row);
+    if (problem) return NextResponse.json({ message: problem }, { status: 400 });
 
     // Handed to someone in the directory: they see it in the app if they
     // have a login.

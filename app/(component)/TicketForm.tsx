@@ -7,6 +7,7 @@ import { ArrowLeft, Trash2 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { ITicket } from "../types";
 import StatusDisplay from "./StatusDisplay";
+import LocationSelect from "./LocationSelect";
 import { PRIORITY_TONE } from "./PriorityDisplay";
 import {
   PRIORITY_LABELS,
@@ -29,26 +30,6 @@ const CATEGORIES = [
 ];
 
 const COUNTRIES = ["UAE", "Saudi Arabia", "Qatar", "Kuwait", "Bahrain", "Oman", "Jordan", "Lebanon", "Egypt", "Other"];
-
-// Suggestions only: people can type any site, office or room.
-const PLACES: Record<string, string[]> = {
-  UAE: [
-    "Main Office - Al Quoz",
-    "Warsan 3 Site Office",
-    "Site Office 1 - Dubai South",
-    "Site Office 2 - Hatta Road",
-    "Al Khawaneej Road Project",
-    "Warehouse - Jebel Ali",
-    "Abu Dhabi",
-    "Dubai",
-    "Sharjah",
-    "Ajman",
-    "Ras Al Khaimah",
-    "Fujairah",
-    "Al Ain",
-  ],
-  "Saudi Arabia": ["Riyadh", "Jeddah", "Dammam", "Khobar"],
-};
 
 const URGENCY_HINT: Record<number, string> = {
   1: "Whenever someone is free",
@@ -111,7 +92,7 @@ const TicketForm: React.FC<{ ticket: TicketLike }> = ({ ticket }) => {
     description: ticket.description ?? "",
     category: ticket.category ?? "Hardware Problem",
     country: ticket.country ?? "UAE",
-    location: ticket.location ?? "",
+    locationId: ticket.locationId ?? "",
     priority: ticket.priority ?? 3,
     status: (ticket.status ?? "Not Started") as string,
     progress: ticket.progress ?? 0,
@@ -153,7 +134,7 @@ const TicketForm: React.FC<{ ticket: TicketLike }> = ({ ticket }) => {
         description: form.description.trim(),
         category: form.category,
         country: form.country,
-        location: form.location.trim(),
+        locationId: form.locationId,
       });
     }
     if (canEditPriority) payload.priority = form.priority;
@@ -201,8 +182,6 @@ const TicketForm: React.FC<{ ticket: TicketLike }> = ({ ticket }) => {
       setDeleting(false);
     }
   };
-
-  const places = PLACES[form.country] ?? [];
 
   return (
     <div className="page-narrow">
@@ -291,7 +270,7 @@ const TicketForm: React.FC<{ ticket: TicketLike }> = ({ ticket }) => {
               <select
                 id="country"
                 value={form.country}
-                onChange={(e) => set("country", e.target.value)}
+                onChange={(e) => setForm((f) => ({ ...f, country: e.target.value, locationId: "" }))}
                 disabled={!canEditDetails}
               >
                 {COUNTRIES.map((c) => (
@@ -303,21 +282,15 @@ const TicketForm: React.FC<{ ticket: TicketLike }> = ({ ticket }) => {
             </div>
             <div>
               <label htmlFor="location">Site or office</label>
-              <input
+              <LocationSelect
                 id="location"
-                list="ticket-places"
-                value={form.location}
-                onChange={(e) => set("location", e.target.value)}
-                placeholder="e.g. Warsan 3 Site Office"
+                value={form.locationId}
+                onChange={(v) => set("locationId", v)}
+                currentName={ticket.location}
+                country={form.country}
                 required
                 disabled={!canEditDetails}
-                autoComplete="off"
               />
-              <datalist id="ticket-places">
-                {places.map((p) => (
-                  <option key={p} value={p} />
-                ))}
-              </datalist>
             </div>
           </div>
         </Section>
